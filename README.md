@@ -76,3 +76,18 @@ via environment variables before starting `ace-service`:
 A job is queued from the UI's **Jobs → New Job** form, not a CLI entry point (see
 [`docs/DESIGN.md`](docs/DESIGN.md)'s own "How to run" section for what is and isn't a verified
 command surface in this port).
+
+## License
+
+ACE is source-available under [the Prosperity Public License 3.0.0](LICENSE.md). It isn't open source.
+
+- **Free for noncommercial use:** personal research, study, hobby projects and amateur pursuits, and use by charities,
+  educational institutions, public research organizations and government institutions, as the license lists them.
+- **A thirty-day trial for commercial use:** one trial per company, for all its personnel.
+- **After the trial, commercial use needs a commercial license:** see [strgm-ai.com](https://strgm-ai.com).
+
+Versions published before this change, up to and including commit [`95b3b1e`](https://github.com/StrGm-AI-Ltd/agentic-coding-evaluation/commit/95b3b1e) on `main`, were released under
+the Apache License 2.0, which still applies to copies of them.
+
+Third-party files keep their own licenses: Gradle's wrapper (`gradlew`, `gradlew.bat` and `gradle/wrapper/`) is
+under the Apache License 2.0, and each dependency is under its own license.
