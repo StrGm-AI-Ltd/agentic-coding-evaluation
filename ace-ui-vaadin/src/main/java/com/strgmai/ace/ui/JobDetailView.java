@@ -321,7 +321,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  live-machinery pieces. The run-imported "Open run detail" hint stays out of this method and
      *  inline in updateActions() instead - a separate concern (whether this job's run has already been
      *  imported for comparison) from job-level live control, and not something the new page asked for. */
-    static HorizontalLayout buildCancelPauseRequeueRow(final ServiceClient client, final Api.Job job, final Runnable onChanged) {
+    static HorizontalLayout buildCancelPauseRequeueRow(
+            final ServiceClient client,
+            final Api.Job job,
+            final Runnable onChanged
+    ) {
         final var actions = new HorizontalLayout();
         actions.setPadding(false);
         actions.setSpacing(true);
@@ -477,7 +481,13 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  still working for hours afterward. rescuingReason (non-null only while RunBench.rescueStep()
      *  has a "<taskId>.start" marker written and no ".done" yet - see JobLiveState.rescuingReason())
      *  takes priority over every other branch, including "implemented", for exactly that reason. */
-    static String taskStatus(final List<JobLiveState.SessionRow> sessions, final Api.PlanTask task, final boolean terminal, final String currentStep, final String rescuingReason) {
+    static String taskStatus(
+            final List<JobLiveState.SessionRow> sessions,
+            final Api.PlanTask task,
+            final boolean terminal,
+            final String currentStep,
+            final String rescuingReason
+    ) {
         if (rescuingReason != null) return "budget rescue in progress";
         final var last = lastMatchingSession(sessions, task.id());
         if (last != null && last.endedStage() == null && task.id().equals(currentStep)) return "running";
@@ -499,7 +509,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  or not started at all), so hovering a transient state never surfaces stale detail text left
      *  over from a past, unrelated attempt. rescuingReason (see taskStatus()'s own javadoc) takes
      *  the same top priority there, naming the real reason the rescue fired in the first place. */
-    static String taskStatusReason(final List<JobLiveState.SessionRow> sessions, final Api.PlanTask task, final String rescuingReason) {
+    static String taskStatusReason(
+            final List<JobLiveState.SessionRow> sessions,
+            final Api.PlanTask task,
+            final String rescuingReason
+    ) {
         if (rescuingReason != null) return rescuingReason;
         final var last = lastMatchingSession(sessions, task.id());
         if (last != null && last.endedStage() == null) return null;
@@ -550,7 +564,10 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
         return errors + " · " + round(100.0 * errors / calls) + "% of bash calls";
     }
 
-    private static JobLiveState.SessionRow lastMatchingSession(final List<JobLiveState.SessionRow> sessions, final String taskId) {
+    private static JobLiveState.SessionRow lastMatchingSession(
+            final List<JobLiveState.SessionRow> sessions,
+            final String taskId
+    ) {
         JobLiveState.SessionRow last = null;
         for (final var s : sessions) if (matchesSession(s.name(), taskId)) last = s;
         return last;
@@ -589,7 +606,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
     record TaskStats(double wallSec, long completionTokens, long promptTokens) {
     }
 
-    static TaskStats taskStats(final List<JobLiveState.SessionRow> sessions, final String taskId, final String currentStep) {
+    static TaskStats taskStats(
+            final List<JobLiveState.SessionRow> sessions,
+            final String taskId,
+            final String currentStep
+    ) {
         var wall = 0.0;
         var completion = 0L;
         var prompt = 0L;
@@ -617,7 +638,10 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  lastMatchingSession() above now shares too, rather than each duplicating the same raw-label
      *  check. */
     private static OffsetDateTime earliestOtherTaskSessionStartAfter(
-            final List<JobLiveState.SessionRow> sessions, final String taskId, final String afterTs) {
+            final List<JobLiveState.SessionRow> sessions,
+            final String taskId,
+            final String afterTs
+    ) {
         final var after = Fmt.parseTime(afterTs);
         if (after == null) return null;
         OffsetDateTime earliest = null;
@@ -758,7 +782,10 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
     /** #559: the Stats tab's own top dashboard - taskStatsFields()'s tiles plus the "Tool calls"
      *  tile, in the SAME responsive auto-fit CSS grid (FlexibleGridLayout) the Job detail page's
      *  own status row already uses, rather than the former loop of Panels.mono(line) blocks. */
-    static FlexibleGridLayout taskStatsTileGrid(final JsonNode stats, final TaskStats liveWallTime) {
+    static FlexibleGridLayout taskStatsTileGrid(
+            final JsonNode stats,
+            final TaskStats liveWallTime
+    ) {
         final List<com.vaadin.flow.component.Component> items = new ArrayList<>();
         for (final var field : taskStatsFields(stats, liveWallTime)) items.add(Panels.dashboardTile(field.label(), field.value(), field.detail()));
         final var toolTile = toolCallsTile(stats.path("tool_calls"));
@@ -914,8 +941,14 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
         return lines;
     }
 
-    record RequestSpeedPoint(int seq, Double prefillTokPerSec, Double generationTokPerSec,
-                              Double timeToFirstTokenSec, Double totalTimeSec, Integer contextTokens) {
+    record RequestSpeedPoint(
+            int seq,
+            Double prefillTokPerSec,
+            Double generationTokPerSec,
+            Double timeToFirstTokenSec,
+            Double totalTimeSec,
+            Integer contextTokens
+    ) {
     }
 
     /** One attempt's own "request_speeds" array (BenchController.taskStats()'s "attempts[].
@@ -1048,7 +1081,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  Positions past requestCount are dropped rather than pointing at a request that was never
      *  plotted (the ordinal-alignment caveat BenchController's own javadoc notes: a dropped
      *  request_speeds entry can shift later ordinals by one). */
-    static Double[] compactionColumnData(final List<Integer> compactionsBeforeRequest, final int requestCount, final double peak) {
+    static Double[] compactionColumnData(
+            final List<Integer> compactionsBeforeRequest,
+            final int requestCount,
+            final double peak
+    ) {
         final Double[] data = new Double[requestCount];
         for (final Integer position : compactionsBeforeRequest) {
             if (position == null || position < 1 || position > requestCount) continue;
@@ -1148,9 +1185,12 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  updateRequestSpeedChart() below still exists, for genuine SUBSEQUENT redraws of an
      *  already-successfully-mounted chart (safe: by then the client has long since finished its
      *  own first render()). */
-    static ApexCharts buildRequestSpeedChart(final List<RequestSpeedPoint> points,
-            final List<Integer> compactionsBeforeRequest, final List<Integer> judgeOnTrackRequests,
-            final List<Integer> judgeOffTrackRequests) {
+    static ApexCharts buildRequestSpeedChart(
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         final var chart = ApexChartsBuilder.get()
                 .withChart(ChartBuilder.get().withType(Type.LINE).withBackground("transparent")
                         .withAnimations(AnimationsBuilder.get().withEnabled(false).build()).build())
@@ -1188,7 +1228,9 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
     /** Shared by buildRequestSpeedChart()/buildRequestTimingChart() above (identical x-axis) - see
      *  their own javadoc for why embedding real data at construction, rather than a separate
      *  updateSeries() call, is the actual #541 fix. */
-    private static com.github.appreciated.apexcharts.config.XAxis requestSpeedXaxis(final int pointCount) {
+    private static com.github.appreciated.apexcharts.config.XAxis requestSpeedXaxis(
+            final int pointCount
+    ) {
         final var categories = requestSpeedCategories(pointCount);
         final var xaxisLabels = new com.github.appreciated.apexcharts.config.xaxis.Labels();
         xaxisLabels.setFormatter(requestSpeedLabelFormatterJs());
@@ -1202,8 +1244,12 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  updateRequestSpeedChart() (subsequent redraws) share - extracted so both paths stay
      *  byte-for-byte consistent. Empty-safe: an empty `points` list naturally produces empty/0-peak
      *  series via the same stream/array machinery, no special-casing needed. */
-    private static com.github.appreciated.apexcharts.helper.Series[] requestSpeedSeries(final List<RequestSpeedPoint> points,
-            final List<Integer> compactionsBeforeRequest, final List<Integer> judgeOnTrackRequests, final List<Integer> judgeOffTrackRequests) {
+    private static com.github.appreciated.apexcharts.helper.Series[] requestSpeedSeries(
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         final var speedSeries = SeriesBuilder.get().withName("prefill tok/s")
                 .withData(points.stream()
                         .map(RequestSpeedPoint::prefillTokPerSec)
@@ -1235,9 +1281,13 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
                 contextSeries, judgeOnTrackSeries, judgeOffTrackSeries};
     }
 
-    static void updateRequestSpeedChart(final ApexCharts chart, final List<RequestSpeedPoint> points,
-                                          final List<Integer> compactionsBeforeRequest,
-                                          final List<Integer> judgeOnTrackRequests, final List<Integer> judgeOffTrackRequests) {
+    static void updateRequestSpeedChart(
+            final ApexCharts chart,
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         if (points.isEmpty()) return;
         chart.setXaxis(requestSpeedXaxis(points.size()));
         chart.updateSeries(requestSpeedSeries(points, compactionsBeforeRequest, judgeOnTrackRequests, judgeOffTrackRequests));
@@ -1297,9 +1347,12 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  embedded at construction time (withXaxis/withSeries) instead of a separate post-construction
      *  updateSeries() call - see buildRequestSpeedChart()'s own javadoc for the full root-cause
      *  writeup (mount-timing race on a chart's FIRST updateSeries() call). */
-    static ApexCharts buildRequestTimingChart(final List<RequestSpeedPoint> points,
-            final List<Integer> compactionsBeforeRequest, final List<Integer> judgeOnTrackRequests,
-            final List<Integer> judgeOffTrackRequests) {
+    static ApexCharts buildRequestTimingChart(
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         final var chart = ApexChartsBuilder.get()
                 .withChart(ChartBuilder.get().withType(Type.LINE).withBackground("transparent")
                         .withAnimations(AnimationsBuilder.get().withEnabled(false).build()).build())
@@ -1331,8 +1384,12 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
 
     /** The 6-series array both buildRequestTimingChart() (construction-time) and
      *  updateRequestTimingChart() (subsequent redraws) share - mirrors requestSpeedSeries() above. */
-    private static com.github.appreciated.apexcharts.helper.Series[] requestTimingSeries(final List<RequestSpeedPoint> points,
-            final List<Integer> compactionsBeforeRequest, final List<Integer> judgeOnTrackRequests, final List<Integer> judgeOffTrackRequests) {
+    private static com.github.appreciated.apexcharts.helper.Series[] requestTimingSeries(
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         final var ttftSeries = SeriesBuilder.get().withName("time to first token (s)")
                 .withData(points.stream()
                         .map(RequestSpeedPoint::timeToFirstTokenSec)
@@ -1364,9 +1421,13 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
                 contextSeries, judgeOnTrackSeries, judgeOffTrackSeries};
     }
 
-    static void updateRequestTimingChart(final ApexCharts chart, final List<RequestSpeedPoint> points,
-                                           final List<Integer> compactionsBeforeRequest,
-                                           final List<Integer> judgeOnTrackRequests, final List<Integer> judgeOffTrackRequests) {
+    static void updateRequestTimingChart(
+            final ApexCharts chart,
+            final List<RequestSpeedPoint> points,
+            final List<Integer> compactionsBeforeRequest,
+            final List<Integer> judgeOnTrackRequests,
+            final List<Integer> judgeOffTrackRequests
+    ) {
         if (points.isEmpty()) return;
         chart.setXaxis(requestSpeedXaxis(points.size()));
         chart.updateSeries(requestTimingSeries(points, compactionsBeforeRequest, judgeOnTrackRequests, judgeOffTrackRequests));
@@ -1385,7 +1446,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  promptTokensBefore is null for an on-load preload compaction, which has no "before" reading
      *  to report (#505 - both columns render as "–" for such a row, rather than a misleading 0 and
      *  the large negative number it used to produce once a later request's size became known). */
-    record CompactionReclaimedRow(int requestNumber, Long promptTokensBefore, Long reclaimedTokens) {
+    record CompactionReclaimedRow(
+            int requestNumber,
+            Long promptTokensBefore,
+            Long reclaimedTokens
+    ) {
     }
 
     /** The two per-attempt compaction-effectiveness tables the operator asked for: where compactions
@@ -1395,7 +1460,10 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      *  enough not to need their own redraw-throttling. A fixed height (not setAllRowsVisible), same
      *  reasoning as buildRequestsGrid()'s own: a long attempt can have dozens of compactions, and an
      *  unbounded-height table would dominate the page instead of scrolling internally. */
-    static void addCompactionEffectivenessTables(final AttemptSection section, final Div container) {
+    static void addCompactionEffectivenessTables(
+            final AttemptSection section,
+            final Div container
+    ) {
         if (section.compactionDistribution().isEmpty()) return;
         final var distribution = new Grid<>(CompactionDistributionRow.class, false);
         distribution.addColumn(CompactionDistributionRow::requestNumber).setHeader("request #").setTextAlign(ColumnTextAlign.END).setAutoWidth(true);
@@ -1418,9 +1486,16 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
         container.add(Panels.card("Reclaimed context per compaction", reclaimed));
     }
 
-    record AttemptSection(String header, String body, List<RequestSpeedPoint> requestSpeeds, List<Integer> compactionsBeforeRequest,
-                           List<Integer> judgeOnTrackRequests, List<Integer> judgeOffTrackRequests,
-                           List<CompactionDistributionRow> compactionDistribution, List<CompactionReclaimedRow> compactionReclaimed) {
+    record AttemptSection(
+            String header,
+            String body,
+            List<RequestSpeedPoint> requestSpeeds,
+            List<Integer> compactionsBeforeRequest,
+            List<Integer> judgeOnTrackRequests,
+            List<Integer> judgeOffTrackRequests,
+            List<CompactionDistributionRow> compactionDistribution,
+            List<CompactionReclaimedRow> compactionReclaimed
+    ) {
     }
 
     /** #355-followup-2: one section per session file sharing a task's label, oldest first,
@@ -1524,7 +1599,11 @@ public class JobDetailView extends VerticalLayout implements BeforeEnterObserver
      * Probe once per navigation, and again on the transition into a terminal state —
      * a job that just finished may have had its run imported by the worker.
      */
-    static boolean shouldProbeRun(final Boolean probed, final String previousStatus, final String currentStatus) {
+    static boolean shouldProbeRun(
+            final Boolean probed,
+            final String previousStatus,
+            final String currentStatus
+    ) {
         if (probed == null) {
             return true;
         }

@@ -39,7 +39,11 @@ public final class JobStatuses {
      *  blocked state and lands it on "paused" (JobQueue.pause()'s own `when(status='running', ...,
      *  'paused')` branch), giving the operator an explicit way to set it aside instead of leaving it
      *  stuck retrying a Preflight refusal. */
-    public static boolean canPause(final String status, final boolean cancelRequested, final boolean pauseRequested) {
+    public static boolean canPause(
+            final String status,
+            final boolean cancelRequested,
+            final boolean pauseRequested
+    ) {
         return !isTerminal(status) && !"paused".equals(status) && !cancelRequested && !pauseRequested;
     }
 

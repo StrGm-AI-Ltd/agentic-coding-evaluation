@@ -46,7 +46,12 @@ final class ThrashGuard {
      *  model may still be stuck; repeating the identical nudge every turn would just be more noise
      *  for it to ignore) - the streak must break and rebuild to THRESHOLD again before this fires a
      *  second time. null means "nothing to inject for this call." */
-    static String check(final String toolName, final String argsJson, final Map<String, Object> args, final State state) {
+    static String check(
+            final String toolName,
+            final String argsJson,
+            final Map<String, Object> args,
+            final State state
+    ) {
         if (isTestOrBuild(toolName, args)) { state.lastSignature = null; state.consecutiveCount = 0; return null; }
         final String sig = toolName + "|" + argsJson;
         if (sig.equals(state.lastSignature)) state.consecutiveCount++;

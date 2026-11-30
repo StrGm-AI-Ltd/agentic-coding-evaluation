@@ -56,8 +56,14 @@ class SelftestIT {
         if (dir == null || !Files.exists(dir)) return;
         try {
             Files.walkFileTree(dir, new SimpleFileVisitor<>() {
-                @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException { Files.delete(f); return FileVisitResult.CONTINUE; }
-                @Override public FileVisitResult postVisitDirectory(Path d, IOException e) throws IOException { Files.delete(d); return FileVisitResult.CONTINUE; }
+                @Override public FileVisitResult visitFile(
+                        Path f,
+                        BasicFileAttributes a
+                ) throws IOException { Files.delete(f); return FileVisitResult.CONTINUE; }
+                @Override public FileVisitResult postVisitDirectory(
+                        Path d,
+                        IOException e
+                ) throws IOException { Files.delete(d); return FileVisitResult.CONTINUE; }
             });
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
@@ -126,7 +132,11 @@ class SelftestIT {
         } finally { deleteRecursive(ws); }
     }
 
-    private static void assertCheatFails(final String fixture, final String task, final Map<CheckId, CheckStatus> mustHave) throws Exception {
+    private static void assertCheatFails(
+            final String fixture,
+            final String task,
+            final Map<CheckId, CheckStatus> mustHave
+    ) throws Exception {
         final Path ws = copyFixture(fixture);
         try {
             final Map<String, Object> rep = new RunOracle(TestOperations.defaults()).score(ws, task, null);

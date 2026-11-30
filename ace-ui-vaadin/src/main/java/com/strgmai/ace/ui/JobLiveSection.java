@@ -135,8 +135,13 @@ public final class JobLiveSection extends VerticalLayout {
      *  prefilled columns read live.sessions() lazily, at render time) needs telling to re-render
      *  as those replayed events land, the same way the original updateLive() always called
      *  updatePlanGrid() as its own first line, on every single live update it ever ran. */
-    public JobLiveSection(final ServiceClient client, final String jobId, final Runnable onChanged,
-            final Runnable onLiveChanged, final com.vaadin.flow.component.Component planCard) {
+    public JobLiveSection(
+            final ServiceClient client,
+            final String jobId,
+            final Runnable onChanged,
+            final Runnable onLiveChanged,
+            final com.vaadin.flow.component.Component planCard
+    ) {
         this(client, jobId, onChanged, onLiveChanged, planCard, false);
     }
 
@@ -145,9 +150,14 @@ public final class JobLiveSection extends VerticalLayout {
      *  blanks them for one - JobDetailPrototypeView's own choice (a finished job's session history
      *  is still worth showing there), kept opt-in rather than the new default so JobDetailView's own
      *  existing behavior (hide them once a job is done - nothing left to watch live) is unchanged. */
-    public JobLiveSection(final ServiceClient client, final String jobId, final Runnable onChanged,
-            final Runnable onLiveChanged, final com.vaadin.flow.component.Component planCard,
-            final boolean alwaysShowLiveData) {
+    public JobLiveSection(
+            final ServiceClient client,
+            final String jobId,
+            final Runnable onChanged,
+            final Runnable onLiveChanged,
+            final com.vaadin.flow.component.Component planCard,
+            final boolean alwaysShowLiveData
+    ) {
         this.client = client;
         this.jobId = jobId;
         this.onChanged = onChanged;
@@ -237,7 +247,11 @@ public final class JobLiveSection extends VerticalLayout {
     /** Called once per poll tick by the owning view with its own freshly-fetched job/planTasks/
      *  currentTaskStats - mirrors JobDetailView's own update()+updateLive() split before this class
      *  existed, just parameter-driven instead of reading instance fields implicitly. */
-    public void update(final Api.Job job, final List<Api.PlanTask> planTasks, final JsonNode currentTaskStats) {
+    public void update(
+            final Api.Job job,
+            final List<Api.PlanTask> planTasks,
+            final JsonNode currentTaskStats
+    ) {
         this.currentJob = job;
         this.planTasks = planTasks;
         this.currentTaskStats = currentTaskStats;
@@ -439,7 +453,10 @@ public final class JobLiveSection extends VerticalLayout {
      *  on it at all, so there is nothing for ApexCharts' own client-side diff code to race against
      *  on its very first real paint. Used both for the initial (empty) chart and for every REBUILT
      *  one updateRequestLatencyChart() swaps in - see that method's own javadoc. */
-    private static ApexCharts requestLatencyChartWithData(final String[] categories, final Double[] data) {
+    private static ApexCharts requestLatencyChartWithData(
+            final String[] categories,
+            final Double[] data
+    ) {
         final var chart = ApexChartsBuilder.get()
                 .withChart(ChartBuilder.get().withType(Type.LINE).withBackground("transparent")
                         .withAnimations(AnimationsBuilder.get().withEnabled(false).build()).build())
@@ -622,7 +639,10 @@ public final class JobLiveSection extends VerticalLayout {
      *  fire real network calls the moment they're invoked). Empty when no PlanTask's own id
      *  matches this row's raw label (planTasks hasn't loaded yet, or a stray/unexpected label) -
      *  the caller then falls back to JobSessionDialog instead of passing a null task through. */
-    static java.util.Optional<Api.PlanTask> matchingTask(final List<Api.PlanTask> planTasks, final JobLiveState.SessionRow row) {
+    static java.util.Optional<Api.PlanTask> matchingTask(
+            final List<Api.PlanTask> planTasks,
+            final JobLiveState.SessionRow row
+    ) {
         return planTasks.stream()
                 .filter(t -> JobDetailView.matchesSession(row.name(), t.id()))
                 .findFirst();

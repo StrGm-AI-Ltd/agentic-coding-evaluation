@@ -19,6 +19,7 @@ import static java.lang.Math.min;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardOpenOption.APPEND;
 import static java.nio.file.StandardOpenOption.CREATE;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparing;
 
 /** Port of agent_loop.py's session store + structural compaction. The session file is JSONL in the
@@ -31,7 +32,11 @@ public final class AgentSession {
     private final Path file;
     public final String sessionId;
 
-    public AgentSession(final Path sessionDir, String sessionId, final boolean appendIfExists) throws IOException {
+    public AgentSession(
+            final Path sessionDir,
+            String sessionId,
+            final boolean appendIfExists
+    ) throws IOException {
         this.sessionId = sessionId;
         Files.createDirectories(sessionDir);
         Path found = null;
@@ -53,7 +58,7 @@ public final class AgentSession {
                 log.warn("could not list {} to find the existing session for --continue, starting a new session: {}", sessionDir, e.toString());
             }
         this.file = found != null ? found
-                : sessionDir.resolve(Instant.now().toString().replace(':', '-').substring(0, 23) + "Z_" + sessionId + ".jsonl");
+                : sessionDir.resolve(now().toString().replace(':', '-').substring(0, 23) + "Z_" + sessionId + ".jsonl");
     }
 
     public Path path() { return file; }
@@ -66,17 +71,28 @@ public final class AgentSession {
         Files.writeString(file, JSON.writeValueAsString(rec) + "\n", CREATE, APPEND);
     }
 
-    public void header(final String agentVersion, final String model, final String cwd, final String reasoningEffort,
-                        final String label) throws IOException {
+    public void header(
+            final String agentVersion,
+            final String model,
+            final String cwd,
+            final String reasoningEffort,
+            final String label
+    ) throws IOException {
         write(Map.of("type", "session", "id", sessionId, "agent", agentVersion, "model", model,
                 "cwd", cwd, "reasoning_effort", reasoningEffort == null ? "" : reasoningEffort,
-                "label", label == null ? "" : label, "ts", Instant.now().toString()));
+                "label", label == null ? "" : label, "ts", now().toString()));
     }
 
     public void system(String text) throws IOException { message("system", text); }
     public void user(String text) throws IOException { message("user", text); }
 
-    public void assistant(String thinking, String text, List<ToolExecutionRequest> calls, final String finish, final Map<String, Object> usage) throws IOException {
+    public void assistant(
+            String thinking,
+            String text,
+            List<ToolExecutionRequest> calls,
+            final String finish,
+            final Map<String, Object> usage
+    ) throws IOException {
         final List<Map<String, Object>> parts = new ArrayList<>();
         // recorded for analysis (e.g. a reviewer session that burns its whole budget without ever
         // producing final text still has its actual work on record here) - loadMessages() below
@@ -103,7 +119,7 @@ public final class AgentSession {
         rec.put("message", msg);
         rec.put("finish", finish);
         rec.put("usage", usage == null ? Map.of() : usage);
-        rec.put("ts", Instant.now().toString());
+        rec.put("ts", now().toString());
         write(rec);
     }
 
@@ -112,7 +128,12 @@ public final class AgentSession {
      *  shape, still a plain boolean every existing raw-JSON reader - BenchController.sessionCounts(),
      *  TaskTranscript.renderLine() - already expects) so this is purely additive, never a breaking
      *  change to the session file's own format. */
-    public void toolResult(final String toolCallId, final String toolName, String text, final AgentTools.FailureCategory failureCategory) throws IOException {
+    public void toolResult(
+            final String toolCallId,
+            final String toolName,
+            String text,
+            final AgentTools.FailureCategory failureCategory
+    ) throws IOException {
         final Map<String, Object> msg = new LinkedHashMap<>();
         msg.put("role", "toolResult");
         msg.put("toolCallId", toolCallId);
@@ -120,7 +141,7 @@ public final class AgentSession {
         msg.put("content", List.of(Map.of("type", "text", "text", text)));
         msg.put("isError", failureCategory != null);
         if (failureCategory != null) msg.put("failureCategory", failureCategory.name());
-        write(Map.of("type", "message", "message", msg, "ts", Instant.now().toString()));
+        write(Map.of("type", "message", "message", msg, "ts", now().toString()));
     }
 
     /** #417 follow-up review (C7): `stubbed` and `summarized` are two genuinely different
@@ -129,9 +150,13 @@ public final class AgentSession {
      *  into the stub count (the old 2-arg form effectively did, via CompactionStrategies.apply()'s
      *  own summed return value) means TaskTranscript can say "a structured summary written"
      *  instead of misreporting it as "N turns stubbed" when no masking happened at all. */
-    public void compaction(final int stubbed, final boolean summarized, final int promptTokensBefore) throws IOException {
+    public void compaction(
+            final int stubbed,
+            final boolean summarized,
+            final int promptTokensBefore
+    ) throws IOException {
         write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized,
-                "prompt_tokens_before", promptTokensBefore, "ts", Instant.now().toString()));
+                "prompt_tokens_before", promptTokensBefore, "ts", now().toString()));
     }
 
     /** #505: the on-load compaction a resumed session runs BEFORE its first request has no real
@@ -141,7 +166,7 @@ public final class AgentSession {
      *  against it - writing 0 here used to make the first later request's entire prompt size look
      *  like a huge NEGATIVE "reclaimed", since 0 minus any real token count is always negative. */
     public void compaction(final int stubbed, final boolean summarized) throws IOException {
-        write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized, "ts", Instant.now().toString()));
+        write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized, "ts", now().toString()));
     }
 
     /** #417 follow-up review (C8): a side LLM call outside the main turn loop (structured_eviction's
@@ -153,20 +178,29 @@ public final class AgentSession {
      *  "assistant" message: loadMessages() only ever rebuilds conversation history from
      *  type=="message", so this is invisible to a --continue resume and cannot corrupt a resumed
      *  session's own trajectory - it only adds to usage()'s own tally. */
-    public void sidecarUsage(final String label, final long input, final long output) throws IOException {
-        write(Map.of("type", "sidecar_usage", "label", label, "input", input, "output", output, "ts", Instant.now().toString()));
+    public void sidecarUsage(
+            final String label,
+            final long input,
+            final long output
+    ) throws IOException {
+        write(Map.of("type", "sidecar_usage", "label", label, "input", input, "output", output, "ts", now().toString()));
     }
 
-    public void end(final int turns, final int toolErrors, final int compactions, final String finish) throws IOException {
+    public void end(
+            final int turns,
+            final int toolErrors,
+            final int compactions,
+            final String finish
+    ) throws IOException {
         write(Map.of("type", "end", "turns", turns, "tool_errors", toolErrors, "compactions", compactions,
-                "finish", finish == null ? "" : finish, "ts", Instant.now().toString()));
+                "finish", finish == null ? "" : finish, "ts", now().toString()));
     }
 
     private void message(final String role, String text) throws IOException {
         final Map<String, Object> msg = new LinkedHashMap<>();
         msg.put("role", role);
         msg.put("content", List.of(Map.of("type", "text", "text", text)));
-        write(Map.of("type", "message", "message", msg, "ts", Instant.now().toString()));
+        write(Map.of("type", "message", "message", msg, "ts", now().toString()));
     }
 
     /** rebuild the API messages from the session file (for --continue) */
@@ -333,7 +367,12 @@ public final class AgentSession {
      *  separate migration/backfill needed. For a REAL (reactive) compaction, `reclaimedTokens` is null
      *  only until a later assistant turn exists in the file to measure against - the attempt ended, or
      *  was interrupted, right after this compaction fired. */
-    public record CompactionEvent(int requestNumber, Integer requestsSincePrevious, Long promptTokensBefore, Long reclaimedTokens) {}
+    public record CompactionEvent(
+            int requestNumber,
+            Integer requestsSincePrevious,
+            Long promptTokensBefore,
+            Long reclaimedTokens
+    ) {}
 
     public static List<CompactionEvent> compactionEffectiveness(final Path sessionFile) {
         if (sessionFile == null || !Files.isRegularFile(sessionFile)) return List.of();
@@ -470,7 +509,11 @@ public final class AgentSession {
      *  turn alone exceeds keepTokenBudget, the shrink loop below would otherwise push cut all the
      *  way to msgs.size() - masking (or excluding from the summary) the very turn and tool results
      *  the model is about to act on next. Never shrinks past the newest AiMessage's own index. */
-    static int effectiveCut(final List<ChatMessage> msgs, final int keepRecentTurns, final int keepTokenBudget) {
+    static int effectiveCut(
+            final List<ChatMessage> msgs,
+            final int keepRecentTurns,
+            final int keepTokenBudget
+    ) {
         int cut = cutIndex(msgs, keepRecentTurns);
         if (keepTokenBudget <= 0 || cut >= msgs.size()) return cut;
         int lastAssistantIdx = -1;
@@ -498,7 +541,11 @@ public final class AgentSession {
     /** today's own existing behavior (recall_tool_output enabled) - kept as the 3-arg form so
      *  every existing caller (CompactionStrategiesTest, the rescue step before #423/#424 ever
      *  existed) keeps compiling unchanged. */
-    public static int compact(final List<ChatMessage> msgs, final int keepRecentTurns, final int keepTokenBudget) {
+    public static int compact(
+            final List<ChatMessage> msgs,
+            final int keepRecentTurns,
+            final int keepTokenBudget
+    ) {
         return compact(msgs, keepRecentTurns, keepTokenBudget, true);
     }
 
@@ -507,7 +554,12 @@ public final class AgentSession {
      *  disabled, the pre-#424 "re-run the command if you need it" wording, so the stub never tells
      *  the model to call a tool its own toolSpecs() isn't offering this session (ReferenceAgent.
      *  toolSpecs()'s own identical check). */
-    public static int compact(final List<ChatMessage> msgs, final int keepRecentTurns, final int keepTokenBudget, final boolean recallEnabled) {
+    public static int compact(
+            final List<ChatMessage> msgs,
+            final int keepRecentTurns,
+            final int keepTokenBudget,
+            final boolean recallEnabled
+    ) {
         final int cut = effectiveCut(msgs, keepRecentTurns, keepTokenBudget);
         int n = 0;
         for (int i = 2; i < cut; i++) {
@@ -547,7 +599,11 @@ public final class AgentSession {
      *  structured_eviction: ordering it BEFORE tool_result_mask (see CompactionStrategies.apply()'s
      *  own javadoc) now matters even more than before - after tool_result_mask runs, an old turn's
      *  call arguments AND its result are both gone, leaving less for a summary to work from. */
-    private static void shrinkOwningCallArguments(final List<ChatMessage> msgs, final int resultIdx, final String toolCallId) {
+    private static void shrinkOwningCallArguments(
+            final List<ChatMessage> msgs,
+            final int resultIdx,
+            final String toolCallId
+    ) {
         int aiIdx = -1;
         for (int j = resultIdx - 1; j >= 0; j--) {
             if (msgs.get(j) instanceof AiMessage) { aiIdx = j; break; }

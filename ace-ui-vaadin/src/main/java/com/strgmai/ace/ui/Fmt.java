@@ -157,7 +157,9 @@ public final class Fmt {
     }
 
     /** Sort comparator for any nullable comparable column value; absent values last. */
-    public static <T, V extends Comparable<? super V>> Comparator<T> nullsLast(final Function<T, V> valueGetter) {
+    public static <T, V extends Comparable<? super V>> Comparator<T> nullsLast(
+            final Function<T, V> valueGetter
+    ) {
         return comparing(valueGetter, Comparator.nullsLast(Comparator.naturalOrder()));
     }
 }

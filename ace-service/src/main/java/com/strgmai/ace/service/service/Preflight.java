@@ -134,7 +134,13 @@ public class Preflight {
 
     static String first(String s) { String t = s.strip(); return t.isEmpty() ? "no output" : t.split("\n")[0]; }
 
-    static void add(final List<Check> out, final String name, final boolean ok, final String detail, final boolean fatal) {
+    static void add(
+            final List<Check> out,
+            final String name,
+            final boolean ok,
+            final String detail,
+            final boolean fatal
+    ) {
         out.add(new Check(name, ok, detail, fatal));
     }
 }

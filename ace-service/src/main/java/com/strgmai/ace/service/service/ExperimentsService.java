@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
-import java.time.Instant;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -21,6 +20,7 @@ import static com.strgmai.ace.service.jooq.Tables.JOBS;
 import static com.strgmai.ace.service.jooq.Tables.RUNS;
 import static java.lang.Double.parseDouble;
 import static java.lang.Integer.parseInt;
+import static java.time.Instant.now;
 import static java.util.UUID.randomUUID;
 
 /** Port of service/experiments.py: arm -> argv construction for the batch experiment templates.
@@ -47,8 +47,13 @@ public class ExperimentsService {
     // Jackson's own docs recommend treating ObjectMapper as a reusable, thread-safe singleton.
     private final ObjectMapper json = new ObjectMapper();
 
-    public ExperimentsService(DSLContext dsl, JobQueue queue, BenchProperties props,
-                              org.springframework.transaction.support.TransactionTemplate tx, com.strgmai.ace.service.runner.ContextProbe probe) {
+    public ExperimentsService(
+            DSLContext dsl,
+            JobQueue queue,
+            BenchProperties props,
+            org.springframework.transaction.support.TransactionTemplate tx,
+            com.strgmai.ace.service.runner.ContextProbe probe
+    ) {
         this.dsl = dsl; this.queue = queue; this.props = props; this.tx = tx; this.probe = probe;
     }
 
@@ -59,24 +64,52 @@ public class ExperimentsService {
     }
 
     public static String defaultTag() {   // SECOND resolution (the Python review fix): two experiments in one minute must not collide
-        return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault()).format(Instant.now());
+        return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault()).format(now());
     }
 
     public record ArmSpec(String arm, int repeat, RunSpec spec) {}
 
     /** #79: the per-run params shared identically by every plan() template, resolved once instead
      *  of the same ~14-line block copy-pasted into all three switch cases below. */
-    private record CommonParams(Integer firstTokenTimeout, Integer compactionTrigger, Integer reviewWallSec,
-                                String reviewerModel, boolean noProbe, boolean blind, String trajReviewerModel,
-                                Double reviewWeight, Double trajectoryWeight, String trajectoryUse,
-                                Double temperature, Double topP, Integer topK, Double repetitionPenalty,
-                                Integer maxTokens, String reasoningEffort,
-                                Integer parallelPlanWall, Integer handoffWall, Integer wrapupWall, Integer maxTurns,
-                                Integer reviewTokens, Integer fixWall, Integer fixTokens,
-                                Integer parallelPlanTokens, Integer handoffTokens, Integer wrapupTokens,
-                                Double parallelWeight, Double efficiencyWeight,
-                                boolean judgeEnabled, Integer judgeEveryNTurns, String judgeModel, Integer judgeWallSec, Integer judgeTokens,
-                                boolean budgetRescueEnabled, Integer rescueWallSec, Integer rescueTokens, Integer rescueKeepRecentTurns) {}
+    private record CommonParams(
+            Integer firstTokenTimeout,
+            Integer compactionTrigger,
+            Integer reviewWallSec,
+            String reviewerModel,
+            boolean noProbe,
+            boolean blind,
+            String trajReviewerModel,
+            Double reviewWeight,
+            Double trajectoryWeight,
+            String trajectoryUse,
+            Double temperature,
+            Double topP,
+            Integer topK,
+            Double repetitionPenalty,
+            Integer maxTokens,
+            String reasoningEffort,
+            Integer parallelPlanWall,
+            Integer handoffWall,
+            Integer wrapupWall,
+            Integer maxTurns,
+            Integer reviewTokens,
+            Integer fixWall,
+            Integer fixTokens,
+            Integer parallelPlanTokens,
+            Integer handoffTokens,
+            Integer wrapupTokens,
+            Double parallelWeight,
+            Double efficiencyWeight,
+            boolean judgeEnabled,
+            Integer judgeEveryNTurns,
+            String judgeModel,
+            Integer judgeWallSec,
+            Integer judgeTokens,
+            boolean budgetRescueEnabled,
+            Integer rescueWallSec,
+            Integer rescueTokens,
+            Integer rescueKeepRecentTurns
+    ) {}
 
     private CommonParams resolveCommon(final Map<String, Object> params) {
         final String reviewerModel = str(params.get("reviewer_model"));
@@ -498,7 +531,15 @@ public class ExperimentsService {
     /** the experiment row and its arms are one unit: an arm that fails to enqueue (a colliding run id,
      *  a results dir already on disk) must not leave an experiment behind that can never finish, so the
      *  whole sequence runs in one transaction and rolls back together. */
-    public Map<String, Object> enqueue(final String name, String template, Map<String, Object> params, final int k, final String resultsDir, final String runnerSha, final String oracleSha) {
+    public Map<String, Object> enqueue(
+            final String name,
+            String template,
+            Map<String, Object> params,
+            final int k,
+            final String resultsDir,
+            final String runnerSha,
+            final String oracleSha
+    ) {
         final List<ArmSpec> specs = plan(template, params, k);
         return tx.execute(status -> {
             ExperimentsRecord rec = dsl.insertInto(EXPERIMENTS)

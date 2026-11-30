@@ -63,7 +63,10 @@ class RunBenchTest {
         return runBench(props, mock(com.strgmai.ace.service.backend.LocalModelBackend.class));
     }
 
-    private static RunBench runBench(BenchProperties props, com.strgmai.ace.service.backend.LocalModelBackend backend) {
+    private static RunBench runBench(
+            BenchProperties props,
+            com.strgmai.ace.service.backend.LocalModelBackend backend
+    ) {
         return new RunBench(props, mock(ReferenceAgent.class), mock(PiAgent.class), mock(RecordingProxyFactory.class),
                 mock(RunOracle.class), mock(Reviews.class), mock(ContextProbe.class), mock(Judge.class), new Intervene(), mock(PauseAfterTask.class),
                 mock(com.strgmai.ace.service.agent.ProviderStore.class), backend, mock(JobDockerSidecar.class));
@@ -601,7 +604,9 @@ class RunBenchTest {
     }
 
     @Test
-    void exportSourceProducesAPlainReadyToRunDirectoryFromTheCommittedState(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void exportSourceProducesAPlainReadyToRunDirectoryFromTheCommittedState(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         final Path rd = track(Files.createDirectory(tmp.resolve("rd")));
         git(ws, "init", "-q");
@@ -621,7 +626,9 @@ class RunBenchTest {
     }
 
     @Test
-    void exportSourceReturnsFalseRatherThanThrowWhenWsIsNotAGitRepository(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void exportSourceReturnsFalseRatherThanThrowWhenWsIsNotAGitRepository(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("not-a-repo")));
         final Path rd = track(Files.createDirectory(tmp.resolve("rd2")));
 
@@ -638,7 +645,9 @@ class RunBenchTest {
      *  passes a genuinely relative rd (relativized from the real cwd) that still points at the same
      *  real directory, to pin the fix without writing outside this test's own temp dir. */
     @Test
-    void exportSourceSucceedsEvenWhenRdIsPassedInAsARelativePath(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void exportSourceSucceedsEvenWhenRdIsPassedInAsARelativePath(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         final Path rdAbs = track(Files.createDirectory(tmp.resolve("rd")));
         git(ws, "init", "-q");
@@ -659,7 +668,9 @@ class RunBenchTest {
     /** Same bug, same fix, same test shape as exportSource's own case above - bundleWorkspace's
      *  `git -C ws bundle create <tmp>` has the identical relative-path-resolved-against-ws hazard. */
     @Test
-    void bundleWorkspaceSucceedsEvenWhenRdIsPassedInAsARelativePath(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void bundleWorkspaceSucceedsEvenWhenRdIsPassedInAsARelativePath(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         final Path rdAbs = track(Files.createDirectory(tmp.resolve("rd")));
         git(ws, "init", "-q");
@@ -686,7 +697,9 @@ class RunBenchTest {
      *  every replayed task, for the rest of the run's life. Pins the fix: a stale lock file left
      *  over from an earlier interrupted attempt must not block this call from succeeding. */
     @Test
-    void bundleWorkspaceRecoversFromAStaleLockFileLeftByAnEarlierInterruptedAttempt(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void bundleWorkspaceRecoversFromAStaleLockFileLeftByAnEarlierInterruptedAttempt(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         final Path rd = track(Files.createDirectory(tmp.resolve("rd")));
         git(ws, "init", "-q");
@@ -926,7 +939,9 @@ class RunBenchTest {
      *  handoff already committed by a prior attempt) by pinning the SAME guard on this new entry
      *  point too, plus the "feature off" case the cold path never needed a hook for at all. */
     @Test
-    void buildHandoffFinalTurnIsNullWhenOffOrAlreadyDone(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void buildHandoffFinalTurnIsNullWhenOffOrAlreadyDone(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         git(ws, "init", "-q");
         git(ws, "config", "user.email", "bench@local");
@@ -953,7 +968,8 @@ class RunBenchTest {
      *  path already sends, so the ask is identical regardless of which path actually answers it. */
     @Test
     void buildHandoffFinalTurnDefersUntilStatusIsWrittenThenAsksForTheSameInstructionTheColdPathSends(
-            @org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         git(ws, "init", "-q");
         git(ws, "config", "user.email", "bench@local");
@@ -974,7 +990,8 @@ class RunBenchTest {
      *  call sharing the same closure. */
     @Test
     void buildHandoffFinalTurnFiresAtMostOnceAcrossRepeatedCallsOnceStatusIsWritten(
-            @org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         git(ws, "init", "-q");
         git(ws, "config", "user.email", "bench@local");
@@ -1009,7 +1026,9 @@ class RunBenchTest {
      *  handoffs. appendLesson() is what buildJudgeCheckpoint() calls the moment a checkpoint comes
      *  back OFF TRACK; readLessons() is what every later Packs.taskPack() call reads fresh. */
     @Test
-    void readLessonsIsNullWhenNoLessonHasEverBeenAppended(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void readLessonsIsNullWhenNoLessonHasEverBeenAppended(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         assertNull(RunBench.readLessons(rd));
     }
 
@@ -1024,7 +1043,9 @@ class RunBenchTest {
     }
 
     @Test
-    void appendLessonAccumulatesRatherThanOverwritingEarlierOnes(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void appendLessonAccumulatesRatherThanOverwritingEarlierOnes(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         RunBench.appendLesson(Map.of(), rd, "T7", 30, "OFF TRACK\nFirst lesson.");
         RunBench.appendLesson(Map.of(), rd, "T9", 60, "OFF TRACK\nSecond lesson.");
         final String lessons = RunBench.readLessons(rd);
@@ -1036,7 +1057,9 @@ class RunBenchTest {
      *  than a judge's own specific diagnosis, but still worth knowing (several unrelated tasks
      *  needing the same kind of rescue in one run is itself informative). */
     @Test
-    void appendRescueLessonNamesTheReasonAndWhetherItSucceeded(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void appendRescueLessonNamesTheReasonAndWhetherItSucceeded(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         RunBench.appendRescueLesson(Map.of(), rd, "T7", "ran out of its own wall-clock time budget", true);
         final String lessons = RunBench.readLessons(rd);
         assertTrue(lessons.contains("T7"));
@@ -1046,7 +1069,9 @@ class RunBenchTest {
     }
 
     @Test
-    void appendRescueLessonNamesAFailedRescueDifferently(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void appendRescueLessonNamesAFailedRescueDifferently(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         RunBench.appendRescueLesson(Map.of(), rd, "T14", "ran out of its own token budget", false);
         assertTrue(RunBench.readLessons(rd).contains("did not recover a working result"));
     }
@@ -1064,7 +1089,9 @@ class RunBenchTest {
      *  with the exact live shape (several tasks reporting the same fact); three near-identical
      *  entries must collapse to one once the ceiling is crossed. */
     @Test
-    void recordLessonCompactsAwayDuplicatesOnceTheConfiguredCeilingIsExceeded(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void recordLessonCompactsAwayDuplicatesOnceTheConfiguredCeilingIsExceeded(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         final var cfg = Map.<String, Object>of("lessons_max_chars", 50);
         RunBench.recordLesson(cfg, rd, "T16", "JAVA_HOME must be /opt/homebrew/opt/openjdk@21");
         RunBench.recordLesson(cfg, rd, "T2", "java_home must be /opt/homebrew/opt/openjdk@21");
@@ -1075,7 +1102,9 @@ class RunBenchTest {
     }
 
     @Test
-    void recordLessonNeverCompactsWhenTheCeilingIsZero(@org.junit.jupiter.api.io.TempDir final Path rd) {
+    void recordLessonNeverCompactsWhenTheCeilingIsZero(
+            @org.junit.jupiter.api.io.TempDir final Path rd
+    ) {
         final var cfg = Map.<String, Object>of("lessons_max_chars", 0);
         for (int i = 0; i < 20; i++) RunBench.recordLesson(cfg, rd, "T" + i, "entry number " + i);
         assertEquals(20, RunBench.splitLessonEntries(RunBench.readLessons(rd)).size(), "0 means unlimited - nothing gets dropped");
@@ -1215,7 +1244,9 @@ class RunBenchTest {
      *  already tagged phase/{id}-handoff must have its note backfilled into the list before the task
      *  loop starts, exactly as if handoffStep() had just written it this run. */
     @Test
-    void loadHandoffsBackfillsFromDiskForEveryAlreadyTaggedTask(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void loadHandoffsBackfillsFromDiskForEveryAlreadyTaggedTask(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         git(ws, "init", "-q");
         git(ws, "config", "user.email", "bench@local");
@@ -1245,7 +1276,9 @@ class RunBenchTest {
     /** A brand new run (nothing tagged yet) must start with an empty, not-null list - the "feature
      *  on, nothing written yet" case handoffStep()'s own callers already rely on elsewhere. */
     @Test
-    void loadHandoffsIsEmptyWhenNothingIsTaggedYet(@org.junit.jupiter.api.io.TempDir final Path tmp) throws Exception {
+    void loadHandoffsIsEmptyWhenNothingIsTaggedYet(
+            @org.junit.jupiter.api.io.TempDir final Path tmp
+    ) throws Exception {
         final Path ws = track(Files.createDirectory(tmp.resolve("ws")));
         git(ws, "init", "-q");
         git(ws, "config", "user.email", "bench@local");

@@ -15,6 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.lang.System.currentTimeMillis;
+import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,10 +47,10 @@ class RunBenchSupportTest {
     @Test
     void runBoundedWithZeroWallSecNeverTimesOut() throws Exception {
         final Path sessionDir = track(Files.createTempDirectory("sessions"));
-        final Instant start = Instant.now();
+        final Instant start = now();
         final Callable<ReferenceAgent.SessionResult> call = () -> {
             Thread.sleep(300);
-            return new ReferenceAgent.SessionResult("T1", 0, 0.3, "stop", null, 1, 0, 0, null, start, Instant.now());
+            return new ReferenceAgent.SessionResult("T1", 0, 0.3, "stop", null, 1, 0, 0, null, start, now());
         };
 
         final var result = RunBenchSupport.runBounded(0, "T1", sessionDir, "sid",
@@ -62,9 +63,9 @@ class RunBenchSupportTest {
     @Test
     void runBoundedReturnsTheRealResultWhenItFinishesInTime() throws Exception {
         final Path sessionDir = track(Files.createTempDirectory("sessions"));
-        final Instant start = Instant.now();
+        final Instant start = now();
         final Callable<ReferenceAgent.SessionResult> call = () ->
-                new ReferenceAgent.SessionResult("T1", 0, 1.2, "stop", null, 3, 0, 0, null, start, Instant.now());
+                new ReferenceAgent.SessionResult("T1", 0, 1.2, "stop", null, 3, 0, 0, null, start, now());
 
         final var result = RunBenchSupport.runBounded(10, "T1", sessionDir, "sid",
                 reason -> fail("abort must not run on a normal finish (reason: " + reason + ")"), call);
@@ -87,7 +88,7 @@ class RunBenchSupportTest {
                 interrupted.set(true);
                 throw ie;
             }
-            return new ReferenceAgent.SessionResult("T1", 0, 10.0, "stop", null, 1, 0, 0, null, Instant.now(), Instant.now());
+            return new ReferenceAgent.SessionResult("T1", 0, 10.0, "stop", null, 1, 0, 0, null, now(), now());
         };
 
         final long t0 = currentTimeMillis();
@@ -151,7 +152,9 @@ class RunBenchSupportTest {
     /** one malformed line (e.g. a write caught mid-flush by the very moment of cancellation) must
      *  not sink the whole recovery - every OTHER line's own count still has to land. */
     @Test
-    void recoverCountsOnTimeoutSkipsOneMalformedLineRatherThanLosingTheWholeCount(@org.junit.jupiter.api.io.TempDir final Path dir) throws IOException {
+    void recoverCountsOnTimeoutSkipsOneMalformedLineRatherThanLosingTheWholeCount(
+            @org.junit.jupiter.api.io.TempDir final Path dir
+    ) throws IOException {
         final Path f = dir.resolve("s.jsonl");
         Files.writeString(f, String.join("\n",
                 "{\"type\":\"message\",\"message\":{\"role\":\"assistant\"}}",
@@ -196,7 +199,7 @@ class RunBenchSupportTest {
                 innerInterrupted.set(true);
                 throw ie;
             }
-            return new ReferenceAgent.SessionResult("T1", 0, 60.0, "stop", null, 1, 0, 0, null, Instant.now(), Instant.now());
+            return new ReferenceAgent.SessionResult("T1", 0, 60.0, "stop", null, 1, 0, 0, null, now(), now());
         };
 
         final Throwable[] thrown = new Throwable[1];

@@ -240,7 +240,9 @@ class RecordingProxyTest {
         }
     }
 
-    private static HttpServer upstreamCapturingMaxTokens(final AtomicReference<Integer> sawMaxTokens) throws Exception {
+    private static HttpServer upstreamCapturingMaxTokens(
+            final AtomicReference<Integer> sawMaxTokens
+    ) throws Exception {
         final HttpServer upstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         upstream.createContext("/v1/chat/completions", ex -> {
             final var body = new ObjectMapper().readTree(ex.getRequestBody().readAllBytes());
@@ -317,7 +319,9 @@ class RecordingProxyTest {
         }
     }
 
-    private static HttpServer upstreamCapturingBody(final AtomicReference<JsonNode> sawBody) throws Exception {
+    private static HttpServer upstreamCapturingBody(
+            final AtomicReference<JsonNode> sawBody
+    ) throws Exception {
         final HttpServer upstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         upstream.createContext("/v1/chat/completions", ex -> {
             sawBody.set(new ObjectMapper().readTree(ex.getRequestBody().readAllBytes()));

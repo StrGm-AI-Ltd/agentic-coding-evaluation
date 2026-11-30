@@ -88,7 +88,13 @@ public final class BuildChecks {
         }
     }
 
-    static String gradle(Path copy, final String image, final String task, Infra infra, final int timeout) throws IOException, InterruptedException {
+    static String gradle(
+            Path copy,
+            final String image,
+            final String task,
+            Infra infra,
+            final int timeout
+    ) throws IOException, InterruptedException {
         Files.createDirectories(CACHE);
         // #612: the sibling gradle:... container's own "-v" source must be a REAL host path, not
         // this container's own view of it - see DockerService.hostPath()'s own javadoc for why a
@@ -183,11 +189,26 @@ public final class BuildChecks {
         return new ArrayList<>(hits);
     }
 
-    public record Candidate(Path file, String name, int start, int end, String replacement, String anchor) {}
+    public record Candidate(
+            Path file,
+            String name,
+            int start,
+            int end,
+            String replacement,
+            String anchor
+    ) {}
 
     /** Sell-side arithmetic candidates, NEAREST an anchor first (masked source: comments/strings never count). */
     public static List<Candidate> pickMutations(Path copy, final int limit) {
-        record Cand(int dist, Path file, String name, int start, int end, String rep, String anchor) {}
+        record Cand(
+                int dist,
+                Path file,
+                String name,
+                int start,
+                int end,
+                String rep,
+                String anchor
+        ) {}
         final List<Cand> cands = new ArrayList<>();
         final List<Path> sources = new ArrayList<>(StructureChecks.glob(copy, "**/src/main/**/*.java"));
         sources.addAll(StructureChecks.glob(copy, "**/src/main/**/*.kt"));
@@ -255,7 +276,11 @@ public final class BuildChecks {
         return copy;
     }
 
-    public static List<CheckResult> run(final Path ws, final String image, final int gradleTimeoutSec) throws Exception {
+    public static List<CheckResult> run(
+            final Path ws,
+            final String image,
+            final int gradleTimeoutSec
+    ) throws Exception {
         final List<CheckResult> out = new ArrayList<>();
         final List<Path> roots = StructureChecks.gradleRoots(ws);
         if (roots.isEmpty()) {

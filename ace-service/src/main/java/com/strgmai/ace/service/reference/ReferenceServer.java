@@ -114,7 +114,11 @@ public final class ReferenceServer {
         catch (java.time.format.DateTimeParseException e) { throw new IllegalArgumentException("bad asOf: " + s); }
     }
 
-    private static void reply(final HttpExchange x, final int status, final Object body) throws Exception {
+    private static void reply(
+            final HttpExchange x,
+            final int status,
+            final Object body
+    ) throws Exception {
         final byte[] out = body == null ? new byte[0] : JSON.writeValueAsBytes(body);
         x.getResponseHeaders().set("Content-Type", "application/json");
         x.sendResponseHeaders(status, out.length == 0 ? -1 : out.length);

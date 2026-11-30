@@ -106,7 +106,11 @@ public final class Scorer {
     }
 
     /** convenience for callers holding one record per id of a subset */
-    public static List<CheckResult> missingAsFail(final List<CheckId> owned, final Map<CheckId, CheckResult> got, final String why) {
+    public static List<CheckResult> missingAsFail(
+            final List<CheckId> owned,
+            final Map<CheckId, CheckResult> got,
+            final String why
+    ) {
         final List<CheckResult> out = new ArrayList<>();
         for (CheckId id : owned)
             out.add(got.containsKey(id) ? got.get(id) : CheckResult.fail(id, "checker missing/crashed: " + why));

@@ -195,7 +195,9 @@ class JudgeTest {
      *  not a directory, so agent.run()'s own AgentSession construction (which creates `rd/sessions`
      *  as a subdirectory) cannot possibly succeed - no network reachability assumed either way. */
     @Test
-    void checkpointSwallowsAnInternalExceptionAndReturnsNullInsteadOfPropagatingIt(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path tmp) throws Exception {
+    void checkpointSwallowsAnInternalExceptionAndReturnsNullInsteadOfPropagatingIt(
+            @org.junit.jupiter.api.io.TempDir final java.nio.file.Path tmp
+    ) throws Exception {
         final var rdAsAFile = tmp.resolve("not-a-directory");
         java.nio.file.Files.writeString(rdAsAFile, "x");
         final var ws = tmp.resolve("ws");

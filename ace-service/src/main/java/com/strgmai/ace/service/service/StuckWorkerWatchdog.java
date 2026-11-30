@@ -13,6 +13,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
+import static java.time.Instant.now;
+
 /** #593, found live twice (also rediscovered as #622): a disk-full event mid-write can wedge the
  *  single in-process bench-runner thread permanently - SIGQUIT produced zero thread-dump output
  *  during the real incident, consistent with a blocking native I/O call (or the container's own
@@ -86,7 +88,7 @@ public class StuckWorkerWatchdog {
         if (runDir == null || startedAt == null) return;   // raced a job starting/finishing - try again next tick
         final var fileTime = lastWriteTime(runDir.resolve("interactions.jsonl")).orElse(startedAt);
         final var reference = fileTime.isAfter(startedAt) ? fileTime : startedAt;
-        if (!isStuck(Instant.now(), reference, stuckThreshold)) return;
+        if (!isStuck(now(), reference, stuckThreshold)) return;
         if (hasLiveDescendantProcess()) {
             log.debug("bench-runner: no new request logged under {} in over {}, but a live child process "
                     + "proves real local work is still happening (a long build/verification step) - not wedged", runDir, stuckThreshold);

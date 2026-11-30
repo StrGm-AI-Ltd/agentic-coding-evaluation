@@ -14,7 +14,6 @@ import java.net.http.*;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.strgmai.ace.service.docker.DockerService;
@@ -25,6 +24,7 @@ import static java.lang.Math.round;
 import static java.lang.System.currentTimeMillis;
 import static java.lang.System.nanoTime;
 import static java.lang.Thread.currentThread;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparingDouble;
 import static java.util.regex.Pattern.CASE_INSENSITIVE;
 
@@ -92,7 +92,15 @@ public final class ContextProbe {
 
     /** One chat completion, STREAMED (oMLX reports usage and generation_tokens_per_second only in
      *  the final SSE usage chunk; a non-streamed response carries neither). */
-    record Post(int status, JsonNode usage, String finish, Double ttftSec, int contentChars, String error, double latency) {}
+    record Post(
+            int status,
+            JsonNode usage,
+            String finish,
+            Double ttftSec,
+            int contentChars,
+            String error,
+            double latency
+    ) {}
     Post post(String endpoint, String key, Map<String, Object> body, int timeoutSec) {
         body = new HashMap<>(body);
         body.put("stream", true);
@@ -190,7 +198,12 @@ public final class ContextProbe {
      *  prepareCap() raised it - called once at job end (success, failure, or exception) by
      *  RunBench.runOnce()'s finally block, using the exact capInfo prepareCap() returned. A no-op
      *  if prepareCap() never actually raised anything (capInfo.get("raised") unset). */
-    public void restoreCap(final String model, final String endpoint, final String key, final Map<String, Object> capInfo) throws IOException {
+    public void restoreCap(
+            final String model,
+            final String endpoint,
+            final String key,
+            final Map<String, Object> capInfo
+    ) throws IOException {
         if (!Boolean.TRUE.equals(capInfo.get("raised"))) return;
         final Object prev = capInfo.get("prev_override");
         if (prev == null) backend.clearModelCap(model);
@@ -204,7 +217,13 @@ public final class ContextProbe {
     }
 
     /** before measuring: lift the model's server cap to its positional limit so the MEMORY is what the probe finds */
-    public Map<String, Object> prepareCap(final String model, final String endpoint, final String key, List<String> modelDirs, Map<String, Object> o) throws IOException {
+    public Map<String, Object> prepareCap(
+            final String model,
+            final String endpoint,
+            final String key,
+            List<String> modelDirs,
+            Map<String, Object> o
+    ) throws IOException {
         final Integer before = serverCap(endpoint, key, model);
         final int wanted = positionalLimit(model, modelDirs, (Integer) o.get("positional_limit_default"));
         final Map<String, Object> info = new LinkedHashMap<>(Map.of("cap_before", before, "positional_limit", wanted, "cap_probe", before, "restarts", 0));
@@ -222,7 +241,13 @@ public final class ContextProbe {
     }
 
     /** after measuring: the server enforces the measured window itself */
-    public Object finalizeCap(final String model, final String endpoint, final String key, int usable, Map<String, Object> o) throws IOException {
+    public Object finalizeCap(
+            final String model,
+            final String endpoint,
+            final String key,
+            int usable,
+            Map<String, Object> o
+    ) throws IOException {
         if (!Boolean.TRUE.equals(o.get("set_cap_to_measured")) || !backend.isAvailable()) return null;
         final Integer cur = serverCap(endpoint, key, model);
         if (cur != null && cur == usable) return usable;
@@ -235,7 +260,12 @@ public final class ContextProbe {
      *  which the probe itself controls), the server version, the machine. A contended measurement
      *  can never be served to a clean run (R5 C-4). */
     public record Setup(Map<String, Object> facts, String key) {}
-    public Setup setupKey(final String model, final String endpoint, final String key, List<String> modelDirs) throws Exception {
+    public Setup setupKey(
+            final String model,
+            final String endpoint,
+            final String key,
+            List<String> modelDirs
+    ) throws Exception {
         final Map<String, Object> facts = new LinkedHashMap<>();
         facts.put("model", model); facts.put("endpoint", endpoint);
         for (String d : modelDirs) {
@@ -254,10 +284,29 @@ public final class ContextProbe {
         return new Setup(facts, sha256(JSON.writeValueAsString(facts)));
     }
 
-    record Step(String status, Object promptTokens, Object completionTokens, Object cachedTokens, Object decodeTps,
-                Object prefillTps, Object ttftSec, String finish, double latency, String error, int lines) {}
+    record Step(
+            String status,
+            Object promptTokens,
+            Object completionTokens,
+            Object cachedTokens,
+            Object decodeTps,
+            Object prefillTps,
+            Object ttftSec,
+            String finish,
+            double latency,
+            String error,
+            int lines
+    ) {}
 
-    private Step ask(final String endpoint, final String key, final String model, Map<String, Object> o, final int nLines, final int maxTokens, final boolean generate) {
+    private Step ask(
+            final String endpoint,
+            final String key,
+            final String model,
+            Map<String, Object> o,
+            final int nLines,
+            final int maxTokens,
+            final boolean generate
+    ) {
         final var text = new StringBuilder();
         for (int i = 1; i <= nLines; i++) text.append(String.format(java.util.Locale.ROOT, LINE, i));
         text.append(generate ? DECODE_TASK : "Reply with the single word OK.");
@@ -275,7 +324,15 @@ public final class ContextProbe {
 
     /** a transient server failure (5xx, timeout, reset) is retried once after a pause; only a
      *  REPRODUCED failure counts (R5 C-12). */
-    Step askRetry(String endpoint, String key, String model, Map<String, Object> o, int nLines, int maxTokens, boolean generate) {
+    Step askRetry(
+            String endpoint,
+            String key,
+            String model,
+            Map<String, Object> o,
+            int nLines,
+            int maxTokens,
+            boolean generate
+    ) {
         final Step r = ask(endpoint, key, model, o, nLines, maxTokens, generate);
         if (List.of("400", "413", "200").contains(r.status())) return r;
         try { Thread.sleep((Integer) o.get("retry_pause_sec") * 1000L); } catch (InterruptedException e) { currentThread().interrupt(); }
@@ -283,7 +340,14 @@ public final class ContextProbe {
     }
 
     /** three short-context prompts asked to GENERATE: the pure decode rate (R5 C-8) */
-    List<Step> decodeSamples(String endpoint, String key, String model, Map<String, Object> o, double tpl, double overhead) {
+    List<Step> decodeSamples(
+            String endpoint,
+            String key,
+            String model,
+            Map<String, Object> o,
+            double tpl,
+            double overhead
+    ) {
         final List<Step> samples = new ArrayList<>();
         for (List<Object> s : (List<List<Object>>) o.get("decode_samples")) {
             final int nTok = ((Number) s.get(0)).intValue(), outTok = ((Number) s.get(1)).intValue();
@@ -297,8 +361,13 @@ public final class ContextProbe {
 
     /** the probe: ascending prompt lengths up to the server cap; binary refinement at the first
      *  failure. Returns the probe record (Map, JSON-shape). */
-    public Map<String, Object> probe(final String model, final String endpoint, final String key, Map<String, Object> o) {
-        final var tStart = Instant.now().toString();
+    public Map<String, Object> probe(
+            final String model,
+            final String endpoint,
+            final String key,
+            Map<String, Object> o
+    ) {
+        final var tStart = now().toString();
         final Integer cap = serverCap(endpoint, key, model);
         // calibrate tokens per line (two points), verified on every later step from the server's own prompt_tokens
         final Step a = ask(endpoint, key, model, o, 10, 8, false), b = ask(endpoint, key, model, o, 110, 8, false);
@@ -372,7 +441,13 @@ public final class ContextProbe {
     static double median(List<Double> xs) { List<Double> s = new ArrayList<>(xs); Collections.sort(s); return s.get(s.size() / 2); }
 
     /** re-measure only the decode samples of a cached record (the window itself stands) */
-    public Map<String, Object> refreshDecode(final String model, final String endpoint, final String key, Map<String, Object> rec, Map<String, Object> o) {
+    public Map<String, Object> refreshDecode(
+            final String model,
+            final String endpoint,
+            final String key,
+            Map<String, Object> rec,
+            Map<String, Object> o
+    ) {
         final double tpl = rec.get("tokens_per_line") instanceof Number n ? n.doubleValue() : 31.0;
         List<Double> dps = decodeSamples(endpoint, key, model, o, tpl, 35).stream()
                 .filter(s -> "200".equals(s.status()) && s.decodeTps() instanceof Double)
@@ -385,7 +460,14 @@ public final class ContextProbe {
     /** How many agents can this setup run at once and still gain? The honest metric is WORK PER
      *  WALL: speedup(K) = K x wall(1) / wall(K). max_parallel = the largest K with every stream
      *  ok, per-stream decode above the validity floor, and speedup >= 1 + gain x (K-1). */
-    public Map<String, Object> parallelCapacity(final String model, final String endpoint, final String key, Map<String, Object> o, Double floor, final double tpl) throws Exception {
+    public Map<String, Object> parallelCapacity(
+            final String model,
+            final String endpoint,
+            final String key,
+            Map<String, Object> o,
+            Double floor,
+            final double tpl
+    ) throws Exception {
         final int overhead = 35;
         final var shared = new StringBuilder();
         for (int i = 1; i <= max(1, (int) ((8000 - overhead) / tpl)); i++) shared.append(String.format(java.util.Locale.ROOT, LINE, i));
@@ -472,7 +554,12 @@ public final class ContextProbe {
      *  resolved value (an operator/job override, or DEFAULTS' own "max_output_fraction" when neither
      *  set one) - passed in rather than read from DEFAULTS directly so a per-job override (RunSpec's
      *  --max-output-fraction, via ensure()'s own overrides map) actually reaches this calculation. */
-    public static Map<String, Object> derive(Map<String, Object> rec, final BenchProperties props, final Integer taskWallSec, final double maxOutputFraction) {
+    public static Map<String, Object> derive(
+            Map<String, Object> rec,
+            final BenchProperties props,
+            final Integer taskWallSec,
+            final double maxOutputFraction
+    ) {
         final Map<String, Object> o = DEFAULTS;
         final int maxOk = rec.get("max_ok_prompt_tokens") instanceof Number n ? n.intValue() : 0;
         int memoryWindow;
@@ -533,7 +620,12 @@ public final class ContextProbe {
     }
 
     /** cached probe for this setup (or a fresh one). Returns {probe, derived, cache_path, error}. */
-    public Map<String, Object> ensure(final BenchProperties props, final boolean fresh, final Integer taskWallSec, final Map<String, Object> overrides) throws Exception {
+    public Map<String, Object> ensure(
+            final BenchProperties props,
+            final boolean fresh,
+            final Integer taskWallSec,
+            final Map<String, Object> overrides
+    ) throws Exception {
         final Map<String, Object> o = new LinkedHashMap<>(DEFAULTS);
         if (overrides != null) o.putAll(overrides);
         final List<String> modelDirs = backend.modelDirs();

@@ -24,7 +24,11 @@ final class JobCfgFactory {
     /** #263: taskOverrides (a job's own task_overrides column, parsed) carries per-task budget
      *  overrides set via the restart-task endpoint - {"T7": {"task_wall_sec": 40000}}. RunBench
      *  checks this, keyed by task id, before falling back to this cfg's own run-wide defaults. */
-    static Map<String, Object> build(final List<String> argv, final BenchProperties props, final Map<String, Object> taskOverrides) {
+    static Map<String, Object> build(
+            final List<String> argv,
+            final BenchProperties props,
+            final Map<String, Object> taskOverrides
+    ) {
         final Map<String, Object> cfg = new LinkedHashMap<>();
         cfg.put("task_overrides", taskOverrides == null ? Map.of() : taskOverrides);
         cfg.put("results_root", props.resultsDir());

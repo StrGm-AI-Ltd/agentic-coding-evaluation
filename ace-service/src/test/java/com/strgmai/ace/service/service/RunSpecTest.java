@@ -8,14 +8,28 @@ import static org.junit.jupiter.api.Assertions.*;
  *  per-run params, threaded through argv() the same way every other RunSpec flag already is. */
 class RunSpecTest {
 
-    private static RunSpec base(final Double temperature, final Double topP, final Integer topK,
-                                 final Double repetitionPenalty, final Integer maxTokens, final String reasoningEffort) {
+    private static RunSpec base(
+            final Double temperature,
+            final Double topP,
+            final Integer topK,
+            final Double repetitionPenalty,
+            final Integer maxTokens,
+            final String reasoningEffort
+    ) {
         return walls(temperature, topP, topK, repetitionPenalty, maxTokens, reasoningEffort, null, null, null);
     }
 
-    private static RunSpec walls(final Double temperature, final Double topP, final Integer topK,
-                                  final Double repetitionPenalty, final Integer maxTokens, final String reasoningEffort,
-                                  final Integer parallelPlanWall, final Integer handoffWall, final Integer wrapupWall) {
+    private static RunSpec walls(
+            final Double temperature,
+            final Double topP,
+            final Integer topK,
+            final Double repetitionPenalty,
+            final Integer maxTokens,
+            final String reasoningEffort,
+            final Integer parallelPlanWall,
+            final Integer handoffWall,
+            final Integer wrapupWall
+    ) {
         return RunSpec.builder().task("L3p_point_in_time").model("m").mode("monolithic").planSource("agent")
                 .taskWall(3600).runId("r1")
                 .temperature(temperature).topP(topP).topK(topK).repetitionPenalty(repetitionPenalty)

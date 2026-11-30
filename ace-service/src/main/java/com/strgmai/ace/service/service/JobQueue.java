@@ -31,14 +31,38 @@ public class JobQueue {
 
     public JobQueue(DSLContext dsl) { this.dsl = dsl; }
 
-    public record Job(UUID id, UUID experimentId, String arm, Integer repeat, String kind, String runId,
-                      List<String> argv, String status, String blockedReason, int priority, Integer pid,
-                      Integer exitCode, boolean cancelRequested, boolean pauseRequested, String stdoutPath,
-                      String resultLine, String pinnedRunnerSha, String pinnedOracleSha,
-                      Map<String, Object> taskOverrides) {}
+    public record Job(
+            UUID id,
+            UUID experimentId,
+            String arm,
+            Integer repeat,
+            String kind,
+            String runId,
+            List<String> argv,
+            String status,
+            String blockedReason,
+            int priority,
+            Integer pid,
+            Integer exitCode,
+            boolean cancelRequested,
+            boolean pauseRequested,
+            String stdoutPath,
+            String resultLine,
+            String pinnedRunnerSha,
+            String pinnedOracleSha,
+            Map<String, Object> taskOverrides
+    ) {}
 
-    public Map<String, Object> enqueue(RunSpec spec, int priority, String resultsDir, String runnerSha, String oracleSha,
-                                       UUID experimentId, String arm, Integer repeat) {
+    public Map<String, Object> enqueue(
+            RunSpec spec,
+            int priority,
+            String resultsDir,
+            String runnerSha,
+            String oracleSha,
+            UUID experimentId,
+            String arm,
+            Integer repeat
+    ) {
         final String runId = spec.runId() != null ? spec.runId() : RunSpec.defaultRunId("svc");
         if (java.nio.file.Path.of(resultsDir, runId).toFile().exists())
             throw new IllegalArgumentException("results/" + runId + " already exists; choose another run id");
@@ -108,7 +132,12 @@ public class JobQueue {
      *  cancel()/pause() already use elsewhere in this class. Unlike those operator-facing
      *  endpoints, a no-op here is expected and unremarkable (the race it closes is normal, not a
      *  caller error), so it logs rather than throws. */
-    public void finish(final UUID jobId, final String status, final Integer exitCode, final String resultLine) {
+    public void finish(
+            final UUID jobId,
+            final String status,
+            final Integer exitCode,
+            final String resultLine
+    ) {
         final int updated = dsl.update(JOBS).set(JOBS.STATUS, status).set(JOBS.EXIT_CODE, exitCode).set(JOBS.RESULT_LINE, resultLine)
                 .set(JOBS.FINISHED_AT, now()).setNull(JOBS.PID)
                 .where(JOBS.ID.eq(jobId).and(JOBS.STATUS.notIn("succeeded", "failed", "cancelled")))
@@ -196,7 +225,11 @@ public class JobQueue {
      *  acceptable here since this is an operator-triggered, low-contention action (nothing else
      *  writes this column concurrently), unlike the claim()/cancel()/pause() paths above that do
      *  guard against a racing worker. */
-    public Map<String, Object> setTaskOverride(final UUID jobId, final String taskId, final Map<String, Object> overrides) {
+    public Map<String, Object> setTaskOverride(
+            final UUID jobId,
+            final String taskId,
+            final Map<String, Object> overrides
+    ) {
         final JobsRecord rec = dsl.selectFrom(JOBS).where(JOBS.ID.eq(jobId)).fetchOne();
         if (rec == null) throw new org.springframework.dao.EmptyResultDataAccessException("job " + jobId, 1);
         Map<String, Object> all;

@@ -67,8 +67,15 @@ final class JobTaskDialog {
      *  an earlier, since-discarded attempt); the diff once the task's own phase tag exists
      *  (taskDiff.finished) - until then the diff is the live, uncommitted working tree, which keeps
      *  changing for as long as the task keeps running. */
-    static void open(final ServiceClient client, final String jobId, final Api.PlanTask task,
-            final Supplier<Api.Job> currentJob, final JobLiveState live, final Component ownerView, final Runnable onChanged) {
+    static void open(
+            final ServiceClient client,
+            final String jobId,
+            final Api.PlanTask task,
+            final Supplier<Api.Job> currentJob,
+            final JobLiveState live,
+            final Component ownerView,
+            final Runnable onChanged
+    ) {
         // #575, found live: the Plan grid's own row-click event carries an item key resolved
         // against whichever data provider the server happens to have at the moment the click's own
         // RPC round-trip is actually processed - the grid's poll cycle replaces the whole item list
@@ -343,7 +350,12 @@ final class JobTaskDialog {
         // instances for this attempt's whole lifetime, updated in place via updateSeries()/setXaxis()
         // (#517 B) rather than torn down and rebuilt, never touched at all for an already-finished
         // attempt once its last real update has landed).
-        record AttemptChartUi(Div textBody, Div chartsBody, ApexCharts speedChart, ApexCharts timingChart) {
+        record AttemptChartUi(
+                Div textBody,
+                Div chartsBody,
+                ApexCharts speedChart,
+                ApexCharts timingChart
+        ) {
         }
         final List<AttemptChartUi> attemptUis = new ArrayList<>();
         // identifies which attempt owns the currently-charted data and how many requests it had
@@ -472,9 +484,16 @@ final class JobTaskDialog {
      *  (#263 - discards and redoes its own and every later task's work); one that hasn't gets the
      *  non-destructive #321 flow instead - same override fields, nothing discarded, no requeue()
      *  needed since the task was never going to run until the job resumes anyway. */
-    private static void buildRestartTab(final ServiceClient client, final String jobId, final Api.PlanTask task,
-            final Supplier<Api.Job> currentJob, final com.vaadin.flow.component.dialog.Dialog dialog,
-            final Div restartBody, final Div restartButtonHolder, final Runnable onChanged) {
+    private static void buildRestartTab(
+            final ServiceClient client,
+            final String jobId,
+            final Api.PlanTask task,
+            final Supplier<Api.Job> currentJob,
+            final com.vaadin.flow.component.dialog.Dialog dialog,
+            final Div restartBody,
+            final Div restartButtonHolder,
+            final Runnable onChanged
+    ) {
         final boolean pending = !task.implemented();
         final var job = currentJob.get();
         if (job == null || !"paused".equals(job.status())) {
@@ -608,8 +627,14 @@ final class JobTaskDialog {
      *  still opens for Prompt/Changes, just with the backend's own graceful "nothing to show"
      *  response and no Restart tab. Deliberately simpler than this dialog: no History (these phases
      *  are each one-shot per run - no multi-attempt comparison need). (See JobSessionDialog.) */
-    private static void openTaskTranscriptTab(final ServiceClient client, final String jobId, final Api.PlanTask task,
-            final Component ownerView, final com.vaadin.flow.component.dialog.Dialog dialog, final Div transcriptBody) {
+    private static void openTaskTranscriptTab(
+            final ServiceClient client,
+            final String jobId,
+            final Api.PlanTask task,
+            final Component ownerView,
+            final com.vaadin.flow.component.dialog.Dialog dialog,
+            final Div transcriptBody
+    ) {
         final var buffer = new StringBuilder();
         final var stopped = new AtomicBoolean(false);
         transcriptBody.removeAll();
@@ -669,7 +694,12 @@ final class JobTaskDialog {
      *  (rebuilding would wipe out whatever the operator is mid-typing). No check here that the
      *  task is actually running: a message sent to one that isn't just sits unconsumed until
      *  either it starts or this task's own next attempt clears it - a quiet no-op, not an error. */
-    private static void buildInterveneRow(final ServiceClient client, final String jobId, final Api.PlanTask task, final Div interveneRow) {
+    private static void buildInterveneRow(
+            final ServiceClient client,
+            final String jobId,
+            final Api.PlanTask task,
+            final Div interveneRow
+    ) {
         // a single-line TextField, not a multi-line TextArea (found live, #568 follow-up): now that
         // this row sits in the footer beside Close rather than its own block in the content area,
         // a tall multi-line box made the footer visibly taller than every other dialog's own footer.

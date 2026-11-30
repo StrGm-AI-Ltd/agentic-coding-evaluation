@@ -590,7 +590,12 @@ class ExperimentsServiceTest {
         return DSL.using(ds, SQLDialect.SQLITE);
     }
 
-    private static void job(final DSLContext db, final UUID experimentId, final String arm, final String status) {
+    private static void job(
+            final DSLContext db,
+            final UUID experimentId,
+            final String arm,
+            final String status
+    ) {
         db.insertInto(JOBS).set(JOBS.ID, randomUUID()).set(JOBS.EXPERIMENT_ID, experimentId).set(JOBS.ARM, arm)
                 .set(JOBS.KIND, "run").set(JOBS.RUN_ID, "run-" + arm).set(JOBS.ARGV, "[]").set(JOBS.STATUS, status)
                 .execute();
@@ -631,8 +636,14 @@ class ExperimentsServiceTest {
 
     // --- comparing speed metrics alongside functional score ---
 
-    private static void succeededRunWithResults(final DSLContext db, final UUID experimentId, final String arm,
-                                                 final Path resultsDir, final double functionalPct, final Double avgLatencySec) throws Exception {
+    private static void succeededRunWithResults(
+            final DSLContext db,
+            final UUID experimentId,
+            final String arm,
+            final Path resultsDir,
+            final double functionalPct,
+            final Double avgLatencySec
+    ) throws Exception {
         final var runId = "run-" + arm;
         db.insertInto(JOBS).set(JOBS.ID, randomUUID()).set(JOBS.EXPERIMENT_ID, experimentId).set(JOBS.ARM, arm)
                 .set(JOBS.KIND, "run").set(JOBS.RUN_ID, runId).set(JOBS.ARGV, "[]").set(JOBS.STATUS, "succeeded").execute();
@@ -644,7 +655,9 @@ class ExperimentsServiceTest {
     }
 
     @Test
-    void finalizeIfDoneComparesSpeedMetricsAlongsideFunctionalScore(@TempDir final Path tmp) throws Exception {
+    void finalizeIfDoneComparesSpeedMetricsAlongsideFunctionalScore(
+            @TempDir final Path tmp
+    ) throws Exception {
         final DSLContext db = freshDb("ace-experiments-speed-test");
         final var svc = new ExperimentsService(db, null, props("http://127.0.0.1:1/v1"), null, probe());
         final UUID experimentId = randomUUID();

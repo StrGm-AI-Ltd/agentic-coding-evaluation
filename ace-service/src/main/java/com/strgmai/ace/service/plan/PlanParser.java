@@ -230,7 +230,14 @@ public final class PlanParser {
         return order;
     }
 
-    private static void visit(final String tid, final Map<String, PlanTask> tasks, final Deque<String> chain, final Set<String> done, final Set<String> visiting, final List<PlanTask> order) {
+    private static void visit(
+            final String tid,
+            final Map<String, PlanTask> tasks,
+            final Deque<String> chain,
+            final Set<String> done,
+            final Set<String> visiting,
+            final List<PlanTask> order
+    ) {
         if (done.contains(tid)) return;
         if (visiting.contains(tid)) { chain.add(tid); throw new PlanError("dependency cycle: " + String.join(" -> ", chain)); }
         visiting.add(tid); chain.add(tid);
@@ -257,7 +264,10 @@ public final class PlanParser {
 
     /** port of evaluate_parallel_plan: valid = every task exactly once, never before/beside a dependency;
      *  parallelism_pct = how much of the available parallelism the schedule captures. */
-    public static Map<String, Object> evaluateParallelPlan(final Map<String, Object> pp, final List<PlanTask> tasks) {
+    public static Map<String, Object> evaluateParallelPlan(
+            final Map<String, Object> pp,
+            final List<PlanTask> tasks
+    ) {
         final List<String> errors = new ArrayList<>();
         final List<String> ids = tasks.stream()
                 .map(t -> t.id)

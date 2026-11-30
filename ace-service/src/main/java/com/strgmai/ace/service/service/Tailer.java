@@ -200,7 +200,11 @@ public final class Tailer {
      *  continuation actually finished the work. tailLines() is already byte-offset incremental, so
      *  re-scanning on every poll costs nothing once a file has no new lines; this now takes the LAST
      *  "end" line seen in each poll's new lines, so a later, truer outcome always wins. */
-    private void sessionEnd(final Path p, final String key, final List<Map<String, Object>> events) {
+    private void sessionEnd(
+            final Path p,
+            final String key,
+            final List<Map<String, Object>> events
+    ) {
         JsonNode last = null;
         for (String line : tailLines(p)) {
             if (line.isBlank()) continue;
@@ -225,7 +229,11 @@ public final class Tailer {
         }
     }
 
-    private void tailRequests(final Path path, final List<Map<String, Object>> events, final LocalModelBackend backend) {
+    private void tailRequests(
+            final Path path,
+            final List<Map<String, Object>> events,
+            final LocalModelBackend backend
+    ) {
         for (String line : tailLines(path)) {
             if (line.isBlank()) continue;
             try {

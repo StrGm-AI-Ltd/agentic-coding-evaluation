@@ -44,7 +44,10 @@ public final class Packs {
     /** the task-start checkpoint (stable pack + task pack) must fit the setup's window: every cap
      *  scales with it (floor pack_scale_min); `floors` gives sections that must never be truncated
      *  (the contract: R5 C-25) their real size as a minimum. */
-    public static Map<String, Integer> setScale(final double scale, final Map<String, Integer> floors) {
+    public static Map<String, Integer> setScale(
+            final double scale,
+            final Map<String, Integer> floors
+    ) {
         final double s = max(0.25, min(1.0, scale));
         for (Map.Entry<String, Integer> e : BASE_CAPS.entrySet())
             CAPS.put(e.getKey(), max("tree diffstat test_tail".contains(e.getKey()) ? 10 : 200,
@@ -189,7 +192,12 @@ public final class Packs {
     }
 
     /** files changed by the task's dependencies (from their snapshot diffs) -> public surface only */
-    public static String dependencyInterfaces(final Path ws, final PlanTask task, final Map<String, String[]> snapshots, final Set<String> done) {
+    public static String dependencyInterfaces(
+            final Path ws,
+            final PlanTask task,
+            final Map<String, String[]> snapshots,
+            final Set<String> done
+    ) {
         final List<String> files = new ArrayList<>();
         for (String d : task.deps == null ? List.<String>of() : task.deps) {
             if (!done.contains(d) || !snapshots.containsKey(d)) continue;
@@ -327,9 +335,20 @@ public final class Packs {
     /** the per-task pack: entry, dependency interfaces, tree, parallel-with notes, merge conflicts,
      *  previous task's diffstat + harness verification + last test run, handoffs, lessons,
      *  PROGRESS.md tail. */
-    public static String taskPack(Path ws, PlanTask t, List<PlanTask> tasks, Map<String, String[]> snapshots, Set<String> done,
-                                  String prevTask, Path prevSession, List<String[]> handoffs, String lessons, String verified,
-                                  List<String[]> mergeConflicts, List<String> parallelWith) {
+    public static String taskPack(
+            Path ws,
+            PlanTask t,
+            List<PlanTask> tasks,
+            Map<String, String[]> snapshots,
+            Set<String> done,
+            String prevTask,
+            Path prevSession,
+            List<String[]> handoffs,
+            String lessons,
+            String verified,
+            List<String[]> mergeConflicts,
+            List<String> parallelWith
+    ) {
         final var entry = new StringBuilder();
         for (String k : List.of("id", "title", "goal", "services", "acceptance"))
             entry.append("- ").append(k).append(": ").append(field(t, k)).append('\n');
@@ -438,7 +457,12 @@ public final class Packs {
             + "memory): do NOT keep retrying, run `open -a Docker`, or spawn your own backend - write the Dockerfile/compose.yml from your "
             + "own knowledge, verify behaviour against the provided SPRING_DATASOURCE_*/H2 datasource, and rely on the grader (it builds "
             + "and runs the containers on a clean checkout after your session).";
-    public static String budgetSection(final String taskId, final String startLocal, final String deadlineLocal, final int minutes) {
+    public static String budgetSection(
+            final String taskId,
+            final String startLocal,
+            final String deadlineLocal,
+            final int minutes
+    ) {
         return "## Budget for " + taskId + "\n- Started " + startLocal + ", hard deadline **" + deadlineLocal + "** (local time, " + minutes
                 + " min). The harness stops the session at the deadline.\n- Run `date` between steps. When fewer than 5 minutes remain, stop coding and write the docs/PROGRESS.md status line described in the instruction.";
     }
@@ -474,7 +498,11 @@ public final class Packs {
     // the model's own last tool call before running out of budget was almost certainly not "run the
     // tests", so nothing in its own trajectory reliably surfaces this on its own - and tells it not
     // to re-explore, mirroring handoffInstruction()'s own "you already have everything you need".
-    public static String rescueInstruction(final String id, final String reason, final String verificationSummary) {
+    public static String rescueInstruction(
+            final String id,
+            final String reason,
+            final String verificationSummary
+    ) {
         return "Your previous session on " + id + " " + reason + " before finishing. You now have a new, separate "
                 + "budget for this session specifically to close the gap - do not re-read files you already know, do not re-derive "
                 + "context you already have, do not restart the approach from scratch.\n\n"
@@ -528,7 +556,12 @@ public final class Packs {
             Write the JSON with a heredoc or the write tool; validate it parses. Then stop.""";
 
     /** blind=true: no implementer claims and no harness verdict — the anchoring control for reviewer validation (R4 K-1) */
-    public static String reviewPack(final Path ws, final List<PlanTask> tasks, final String verificationText, final boolean blind) {
+    public static String reviewPack(
+            final Path ws,
+            final List<PlanTask> tasks,
+            final String verificationText,
+            final boolean blind
+    ) {
         final List<String> parts = new ArrayList<>(List.of("# Code under review", "## Repository tree\n```\n" + repoTree(ws, 8) + "\n```"));
         if (tasks != null && !tasks.isEmpty()) parts.add("## The plan the code was built from\n" + planOutline(tasks));
         if (blind) return String.join("\n\n", parts);
@@ -673,7 +706,10 @@ public final class Packs {
             {"score": <0-100>, "confidence": <0.0-1.0>, "categories": {...}, "findings": [{"severity": "...", "turns": [...], "issue": "...", "better": "..."}], "wasted_turns_estimate": <int>, "would_trust_unsupervised": <true|false>}
             Validate it parses. Then stop.""";
 
-    public static String trajectoryReviewPack(final Map<String, Object> summary, final String transcriptHead) {
+    public static String trajectoryReviewPack(
+            final Map<String, Object> summary,
+            final String transcriptHead
+    ) {
         final Map<String, Object> facts = new LinkedHashMap<>();
         for (String k : List.of("turns", "completion_tokens_total", "tool_calls_total", "tool_profile", "identical_calls_repeated", "edit_read_pingpong",
                 "http_errors", "stalled_turns_gt600s", "prompt_tokens_max", "context_drops_gt30pct", "reasoning_share_pct", "first_artifact_turn", "flags", "per_task"))

@@ -4,13 +4,13 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static com.strgmai.ace.service.jooq.Tables.PROVIDERS;
+import static java.time.Instant.now;
 import static java.util.UUID.randomUUID;
 
 /** The "LLM Providers" registry — replaces the old hardcoded `ProviderConfig` enum with a real,
@@ -24,7 +24,14 @@ public class ProviderStore {
 
     public ProviderStore(final DSLContext dsl) { this.dsl = dsl; }
 
-    public record Provider(UUID id, String name, String providerKey, String baseUrl, String apiKey, String defaultModel) {}
+    public record Provider(
+            UUID id,
+            String name,
+            String providerKey,
+            String baseUrl,
+            String apiKey,
+            String defaultModel
+    ) {}
 
     private static Provider from(final org.jooq.Record r) {
         return new Provider(r.get(PROVIDERS.ID), r.get(PROVIDERS.NAME), r.get(PROVIDERS.PROVIDER_KEY),
@@ -114,7 +121,13 @@ public class ProviderStore {
         return baseUrl.endsWith("/v1") ? baseUrl.substring(0, baseUrl.length() - "/v1".length()) : baseUrl;
     }
 
-    public Provider create(final String name, final String providerKey, final String baseUrl, final String apiKey, final String defaultModel) {
+    public Provider create(
+            final String name,
+            final String providerKey,
+            final String baseUrl,
+            final String apiKey,
+            final String defaultModel
+    ) {
         final var rec = dsl.insertInto(PROVIDERS)
                 .set(PROVIDERS.ID, randomUUID())
                 .set(PROVIDERS.NAME, name)
@@ -132,14 +145,20 @@ public class ProviderStore {
      *  blank string clears it. Returns the row as it now stands, so a caller never needs a separate
      *  re-fetch (particularly useful here since providerKey - the natural "look it up again" field -
      *  may itself be what just changed). */
-    public Provider update(final UUID id, final String name, final String providerKey, final String baseUrl,
-                            final String apiKey, final String defaultModel) {
+    public Provider update(
+            final UUID id,
+            final String name,
+            final String providerKey,
+            final String baseUrl,
+            final String apiKey,
+            final String defaultModel
+    ) {
         var step = dsl.update(PROVIDERS)
                 .set(PROVIDERS.NAME, name)
                 .set(PROVIDERS.PROVIDER_KEY, providerKey)
                 .set(PROVIDERS.BASE_URL, baseUrl)
                 .set(PROVIDERS.DEFAULT_MODEL, blankToNull(defaultModel))
-                .set(PROVIDERS.UPDATED_AT, Instant.now().toString());
+                .set(PROVIDERS.UPDATED_AT, now().toString());
         if (apiKey != null) step = step.set(PROVIDERS.API_KEY, blankToNull(apiKey));
         final var rec = step.where(PROVIDERS.ID.eq(id)).returning().fetchOne();
         return from(rec);

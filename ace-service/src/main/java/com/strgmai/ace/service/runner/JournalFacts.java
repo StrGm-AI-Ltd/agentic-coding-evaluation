@@ -47,10 +47,29 @@ public final class JournalFacts {
     /** test-only observability into the bound (#100) - never used by production code. */
     static int cacheSize() { return CACHE.size(); }
 
-    record Entry(long off, String task, OffsetDateTime ts, int status, boolean budget, boolean upstream,
-                 boolean clientAbort, boolean drainAbort, boolean truncated, long ct, boolean est, Object pt,
-                 String fin, String effort, boolean reqDict, List<String> ws,
-                 double latencySec, Long firstByteMs, Double prefillTps, Double decodeTps, String error) {}
+    record Entry(
+            long off,
+            String task,
+            OffsetDateTime ts,
+            int status,
+            boolean budget,
+            boolean upstream,
+            boolean clientAbort,
+            boolean drainAbort,
+            boolean truncated,
+            long ct,
+            boolean est,
+            Object pt,
+            String fin,
+            String effort,
+            boolean reqDict,
+            List<String> ws,
+            double latencySec,
+            Long firstByteMs,
+            Double prefillTps,
+            Double decodeTps,
+            String error
+    ) {}
 
     /** context-size buckets for speed_by_context: a fixed 1024-token width - fine enough to show real
      *  texture in the prefill/decode-vs-context trend across the range typical runs actually span. */
@@ -70,13 +89,26 @@ public final class JournalFacts {
      *  avg_prefill_tok_per_sec/speed_by_context. The one caller that DOES (RunBench's own
      *  journal_facts -> metrics.json speed_by_context chart) must use the 7-arg overload with a
      *  real backend instead. */
-    public static Map<String, Object> facts(String path, String sinceIso, String untilIso,
-                                            List<String[]> exclude, List<String> normalise, String tag) {
+    public static Map<String, Object> facts(
+            String path,
+            String sinceIso,
+            String untilIso,
+            List<String[]> exclude,
+            List<String> normalise,
+            String tag
+    ) {
         return facts(path, sinceIso, untilIso, exclude, normalise, tag, null);
     }
 
-    public static Map<String, Object> facts(String path, String sinceIso, String untilIso,
-                                            List<String[]> exclude, List<String> normalise, String tag, LocalModelBackend backend) {
+    public static Map<String, Object> facts(
+            String path,
+            String sinceIso,
+            String untilIso,
+            List<String[]> exclude,
+            List<String> normalise,
+            String tag,
+            LocalModelBackend backend
+    ) {
         final Map<String, Object> f = new LinkedHashMap<>();
         f.put("requests", 0); f.put("errors", 0); f.put("budget_refusals", 0); f.put("upstream_errors", 0);
         f.put("client_aborts", 0); f.put("drain_aborted", 0); f.put("truncated", 0);

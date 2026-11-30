@@ -49,7 +49,12 @@ public class Judge {
     private final ProviderStore providerStore;
     private final LocalModelBackend backend;
 
-    public Judge(final BenchProperties props, final ReferenceAgent agent, final ProviderStore providerStore, final LocalModelBackend backend) {
+    public Judge(
+            final BenchProperties props,
+            final ReferenceAgent agent,
+            final ProviderStore providerStore,
+            final LocalModelBackend backend
+    ) {
         this.props = props; this.agent = agent; this.providerStore = providerStore; this.backend = backend;
     }
 
@@ -93,9 +98,19 @@ public class Judge {
      *  settings for THIS task - never the task's own budget. A judge failure must never take the
      *  task down with it: any exception here is logged and treated as "no recommendation this
      *  time," same as a turn where the judge genuinely had nothing to add. */
-    public ReferenceAgent.JudgeCheckpoint checkpoint(final Map<String, Object> cfg, final String runId, final Path ws, final Path rd,
-            final RecordingProxyFactory proxies, final String taskId, final String goal,
-            final long taskWallSec, final long taskTokens, final long taskStartMs, final Map<String, Object> judgeCfg) {
+    public ReferenceAgent.JudgeCheckpoint checkpoint(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path ws,
+            final Path rd,
+            final RecordingProxyFactory proxies,
+            final String taskId,
+            final String goal,
+            final long taskWallSec,
+            final long taskTokens,
+            final long taskStartMs,
+            final Map<String, Object> judgeCfg
+    ) {
         return (turn, trajectory) -> {
             try {
                 return runCheckpoint(cfg, runId, ws, rd, proxies, taskId, goal, taskWallSec, taskTokens, taskStartMs, judgeCfg, turn, trajectory);
@@ -106,10 +121,21 @@ public class Judge {
         };
     }
 
-    private String runCheckpoint(final Map<String, Object> cfg, final String runId, final Path ws, final Path rd,
-            final RecordingProxyFactory proxies, final String taskId, final String goal,
-            final long taskWallSec, final long taskTokens, final long taskStartMs, final Map<String, Object> judgeCfg,
-            final int turn, final List<ChatMessage> trajectory) throws Exception {
+    private String runCheckpoint(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path ws,
+            final Path rd,
+            final RecordingProxyFactory proxies,
+            final String taskId,
+            final String goal,
+            final long taskWallSec,
+            final long taskTokens,
+            final long taskStartMs,
+            final Map<String, Object> judgeCfg,
+            final int turn,
+            final List<ChatMessage> trajectory
+    ) throws Exception {
         final long elapsedSec = (currentTimeMillis() - taskStartMs) / 1000;
         final String prompt = buildPrompt(ws, rd, taskId, goal, taskWallSec, taskTokens, elapsedSec, trajectory);
 
@@ -151,8 +177,16 @@ public class Judge {
         }
     }
 
-    private String buildPrompt(final Path ws, final Path rd, final String taskId, final String goal, final long wallSec,
-            final long tokenBudget, final long elapsedSec, final List<ChatMessage> trajectory) {
+    private String buildPrompt(
+            final Path ws,
+            final Path rd,
+            final String taskId,
+            final String goal,
+            final long wallSec,
+            final long tokenBudget,
+            final long elapsedSec,
+            final List<ChatMessage> trajectory
+    ) {
         final String diff = cap(currentDiffSummary(ws), MAX_DIFF_CHARS);
         final String traj = capTail(renderTrajectory(trajectory), MAX_TRAJECTORY_CHARS);
         // #404's own lessons.md, read fresh every checkpoint - the same run-wide, judge-populated
@@ -230,7 +264,11 @@ public class Judge {
      *  triggers, there is no threshold to cross. */
     static final double TRIAGE_REMAINING_FRACTION = 0.2;
 
-    static String withTriageNotice(final String recommendation, final long elapsedSec, final long taskWallSec) {
+    static String withTriageNotice(
+            final String recommendation,
+            final long elapsedSec,
+            final long taskWallSec
+    ) {
         if (taskWallSec <= 0 || elapsedSec < (long) (taskWallSec * (1 - TRIAGE_REMAINING_FRACTION))) return recommendation;
         final String notice = "TRIAGE MODE: under " + round(TRIAGE_REMAINING_FRACTION * 100) + "% of this task's own wall-clock budget "
                 + "remains. Stop refining, polishing, or exploring alternative designs - focus ONLY on making the acceptance criterion's own "

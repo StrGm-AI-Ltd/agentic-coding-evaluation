@@ -47,7 +47,13 @@ class RunRetentionTest {
         Files.writeString(dir.resolve("gradle-8.5/lib/some.jar"), "extracted distribution");
     }
 
-    private static void insertRun(final DSLContext dsl, final String runId, final String task, final boolean valid, final String importedAt) {
+    private static void insertRun(
+            final DSLContext dsl,
+            final String runId,
+            final String task,
+            final boolean valid,
+            final String importedAt
+    ) {
         dsl.insertInto(RUNS, RUNS.RUN_ID, RUNS.RESULTS_DIR, RUNS.TASK, RUNS.POOLABLE, RUNS.ORACLE, RUNS.VALID, RUNS.IMPORTED_AT)
                 .values(runId, "/dev/null", task, false, "{}", valid, importedAt)
                 .execute();

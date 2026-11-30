@@ -24,11 +24,11 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 import static java.lang.System.getenv;
+import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -328,11 +328,14 @@ class DockerApplicationIT {
         assertJobReachesRunningWithoutFailing(jobId, "orch");
     }
 
-    private void assertJobReachesRunningWithoutFailing(final String jobId, final String arm) throws Exception {
-        final var deadline = Instant.now().plusSeconds(90);
+    private void assertJobReachesRunningWithoutFailing(
+            final String jobId,
+            final String arm
+    ) throws Exception {
+        final var deadline = now().plusSeconds(90);
         String lastStatus = "queued";
         boolean sawRunning = false;
-        while (Instant.now().isBefore(deadline)) {
+        while (now().isBefore(deadline)) {
             final JsonNode job = json.readTree(get("/api/jobs/" + jobId).body());
             lastStatus = job.get("status").asText();
             if ("failed".equals(lastStatus))

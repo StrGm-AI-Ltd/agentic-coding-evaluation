@@ -109,7 +109,11 @@ public class GroupCard extends VerticalLayout {
      *  (invalid; partial - no weighted_score_pct, e.g. Docker-gated checks skipped) from fields
      *  Api.Run already exposes, via the one extra /api/runs call this needs - never a hard failure
      *  if that call fails, since this is purely informational. */
-    private void addExclusionBreakdown(final ServiceClient client, final Api.Group group, final int k) {
+    private void addExclusionBreakdown(
+            final ServiceClient client,
+            final Api.Group group,
+            final int k
+    ) {
         final List<Api.Run> runs;
         try {
             runs = client.runs(group.task(), group.model(), group.mode(), null, null);

@@ -152,8 +152,10 @@ public class ExperimentDetailView extends VerticalLayout implements BeforeEnterO
         dialog.open();
     }
 
-    private static com.vaadin.flow.component.badge.Badge statusBadge(final Api.ExperimentJob job,
-            final Map<String, String> blockedReasons) {
+    private static com.vaadin.flow.component.badge.Badge statusBadge(
+            final Api.ExperimentJob job,
+            final Map<String, String> blockedReasons
+    ) {
         final var badge = Badges.status(job.status());
         final var reason = blockedReasons.get(job.id());
         if (reason != null) {
@@ -167,7 +169,10 @@ public class ExperimentDetailView extends VerticalLayout implements BeforeEnterO
      * The per-job lookups run in parallel (the shared RestClient is thread-safe) so a large
      * arm × repeat grid does not cost one sequential network round-trip per blocked job.
      */
-    static Map<String, String> blockedReasons(final ServiceClient client, final List<Api.ExperimentJob> jobs) {
+    static Map<String, String> blockedReasons(
+            final ServiceClient client,
+            final List<Api.ExperimentJob> jobs
+    ) {
         // empty-diamond new LinkedHashMap<>() has no target type under var - would infer
         // <Object, Object> and fail to compile against the declared Map<String, String> return
         final Map<String, String> reasons = new java.util.LinkedHashMap<>();
@@ -191,7 +196,10 @@ public class ExperimentDetailView extends VerticalLayout implements BeforeEnterO
     }
 
     /** Requeues every blocked job; returns null on full success, or a description of the failures. */
-    static String requeueAllBlocked(final ServiceClient client, final List<Api.ExperimentJob> jobs) {
+    static String requeueAllBlocked(
+            final ServiceClient client,
+            final List<Api.ExperimentJob> jobs
+    ) {
         // same empty-diamond-under-var trap as above (String.join needs Iterable<? extends CharSequence>)
         final List<String> failures = new ArrayList<>();
         for (final var job : jobs) {
@@ -211,7 +219,13 @@ public class ExperimentDetailView extends VerticalLayout implements BeforeEnterO
     /** One comparison verdict card, as rendered from experiments.comparison (M3). speedLines is one
      *  formatted line per leaderboard speed metric (avg_latency_sec etc.) that had data on both
      *  sides — empty when the main verdict is an error/refused/no-comparison case. */
-    record ComparisonCard(String label, String calloutKind, String calloutText, String printed, List<String> speedLines) {
+    record ComparisonCard(
+            String label,
+            String calloutKind,
+            String calloutText,
+            String printed,
+            List<String> speedLines
+    ) {
     }
 
     /**

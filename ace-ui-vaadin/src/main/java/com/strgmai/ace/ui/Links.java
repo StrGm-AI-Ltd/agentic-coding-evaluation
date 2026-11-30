@@ -36,8 +36,12 @@ public final class Links {
         return paramLink(experimentId, ExperimentDetailView.class, "experimentId", experimentId);
     }
 
-    private static RouterLink paramLink(final String text, final Class<? extends Component> target,
-            final String paramName, final String paramValue) {
+    private static RouterLink paramLink(
+            final String text,
+            final Class<? extends Component> target,
+            final String paramName,
+            final String paramValue
+    ) {
         final var link = new RouterLink();
         link.add(text);
         link.setRoute(target, new RouteParameters(new RouteParam(paramName, paramValue)));
@@ -50,7 +54,10 @@ public final class Links {
     }
 
     /** Distinct, sorted, non-null values of a run attribute (used for picker suggestions). */
-    public static List<String> distinctRuns(final List<Api.Run> runs, final Function<Api.Run, String> getter) {
+    public static List<String> distinctRuns(
+            final List<Api.Run> runs,
+            final Function<Api.Run, String> getter
+    ) {
         return runs.stream()
                 .map(getter)
                 .filter(Objects::nonNull)

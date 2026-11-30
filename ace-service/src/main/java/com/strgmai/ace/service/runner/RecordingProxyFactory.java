@@ -46,7 +46,12 @@ public class RecordingProxyFactory {
         return start(journal, tokenBudget, tag, RecordingProxy.SamplerOverrides.NONE);
     }
 
-    public ProxySession start(final Path journal, final Long tokenBudget, final String tag, final RecordingProxy.SamplerOverrides overrides) {
+    public ProxySession start(
+            final Path journal,
+            final Long tokenBudget,
+            final String tag,
+            final RecordingProxy.SamplerOverrides overrides
+    ) {
         final var proxy = new RecordingProxy(props, operations);
         final String[] base = new String[1];
         try { base[0] = proxy.start(journal, tokenBudget, tag, overrides); }

@@ -306,8 +306,17 @@ public class RunDetailView extends VerticalLayout implements BeforeEnterObserver
         dialog.open();
     }
 
-    record PerTaskRow(String tid, String reported, String doneVerified, Long requests,
-            Long tokens, Long maxPrompt, Double wall, String filesChanged, String overBudget) {
+    record PerTaskRow(
+            String tid,
+            String reported,
+            String doneVerified,
+            Long requests,
+            Long tokens,
+            Long maxPrompt,
+            Double wall,
+            String filesChanged,
+            String overBudget
+    ) {
     }
 
     /** The metrics.per_task table rows (T-7) — pure, tested against real-shape fixtures. */
@@ -402,7 +411,12 @@ public class RunDetailView extends VerticalLayout implements BeforeEnterObserver
         add(Panels.card("Per-step scores", grid));
     }
 
-    record SpeedBucketRow(String label, Double avgPrefillTokPerSec, Double avgDecodeTokPerSec, long requests) {
+    record SpeedBucketRow(
+            String label,
+            Double avgPrefillTokPerSec,
+            Double avgDecodeTokPerSec,
+            long requests
+    ) {
     }
 
     /** The metrics.speed_by_context rows (T-7 pattern) — pure, tested against real-shape fixtures.
@@ -532,7 +546,10 @@ public class RunDetailView extends VerticalLayout implements BeforeEnterObserver
      * already keep. The first and last points always survive (they anchor the chart's real start/end),
      * and since the real series is a monotonically-increasing step function, dropping intermediate
      * points changes the exact step timing but never the overall shape or final total. */
-    static List<CompactionOverheadPoint> thinnedForChart(final List<CompactionOverheadPoint> points, final int maxPoints) {
+    static List<CompactionOverheadPoint> thinnedForChart(
+            final List<CompactionOverheadPoint> points,
+            final int maxPoints
+    ) {
         if (points.size() <= maxPoints || maxPoints < 2) {
             return points;
         }

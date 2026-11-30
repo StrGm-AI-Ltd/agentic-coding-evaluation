@@ -139,14 +139,23 @@ public final class AgentTools {
     /** #423's own error-line extraction defaults to enabled - today's own existing behavior
      *  before it had an off switch. Kept as the 3-arg form so every existing caller (this class's
      *  own tests) keeps compiling unchanged. */
-    public static Outcome bash(final String cwd, final Map<String, Object> a, final Map<String, String> env) {
+    public static Outcome bash(
+            final String cwd,
+            final Map<String, Object> a,
+            final Map<String, String> env
+    ) {
         return bash(cwd, a, env, true);
     }
 
     /** `errorLineExtractionEnabled=false` falls back to the plain head/tail reconstruction alone
      *  (no scan of the omitted middle for FAILED/Exception/assertion-diff/stack-frame lines) -
      *  #417's original, pre-#423 behavior. */
-    public static Outcome bash(final String cwd, final Map<String, Object> a, final Map<String, String> env, final boolean errorLineExtractionEnabled) {
+    public static Outcome bash(
+            final String cwd,
+            final Map<String, Object> a,
+            final Map<String, String> env,
+            final boolean errorLineExtractionEnabled
+    ) {
         final String cmd = String.valueOf(a.getOrDefault("command", ""));
         int to = 600;
         if (a.get("timeout_sec") instanceof Number n) to = min(1800, max(5, n.intValue()));

@@ -66,7 +66,11 @@ public final class Markdown {
         }
 
         @Override
-        public void setAttributes(final Node node, final String tagName, final Map<String, String> attributes) {
+        public void setAttributes(
+                final Node node,
+                final String tagName,
+                final Map<String, String> attributes
+        ) {
             if (node instanceof Link) {
                 attributes.put("target", "_blank");
                 attributes.put("rel", "noopener noreferrer");
@@ -76,7 +80,10 @@ public final class Markdown {
             }
         }
 
-        private static void blockDangerousSchemes(final Map<String, String> attributes, final String key) {
+        private static void blockDangerousSchemes(
+                final Map<String, String> attributes,
+                final String key
+        ) {
             final var value = attributes.get(key);
             if (value == null) {
                 return;

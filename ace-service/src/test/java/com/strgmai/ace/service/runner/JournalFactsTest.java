@@ -33,13 +33,24 @@ class JournalFactsTest {
         temps.clear();
     }
 
-    private static String chat(final String ts, final String topExtra, final String respExtra, final String requestJson) {
+    private static String chat(
+            final String ts,
+            final String topExtra,
+            final String respExtra,
+            final String requestJson
+    ) {
         return chat(ts, 200, topExtra, respExtra, requestJson);
     }
 
     // an explicit status overrides the template's 200 - the old topExtra-only way produced a DUPLICATE
     // "status" key (RFC 8259: members SHOULD be unique; the test passed only by last-wins parsing luck)
-    private static String chat(final String ts, final int status, final String topExtra, final String respExtra, final String requestJson) {
+    private static String chat(
+            final String ts,
+            final int status,
+            final String topExtra,
+            final String respExtra,
+            final String requestJson
+    ) {
         final String usage = respExtra.contains("\"usage\"") ? "" : "\"usage\": {\"completion_tokens\": 2, \"prompt_tokens\": 50}";
         final String respSep = (respExtra.isBlank() || usage.isBlank()) ? "" : ",";
         return "{\"ts\": \"" + ts + "\", \"path\": \"/v1/chat/completions\", \"status\": " + status + topExtra

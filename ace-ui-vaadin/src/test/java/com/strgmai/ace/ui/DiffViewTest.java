@@ -18,9 +18,17 @@ class DiffViewTest {
         return c.getElement().getTextRecursively();
     }
 
-    private static Api.TaskDiff diff(final boolean started, final boolean finished, final String beforeSha,
-                                      final String afterSha, final String diffText, final boolean diffTruncated,
-                                      final List<Api.NewFile> newFiles, final boolean newFilesTruncated, final String error) {
+    private static Api.TaskDiff diff(
+            final boolean started,
+            final boolean finished,
+            final String beforeSha,
+            final String afterSha,
+            final String diffText,
+            final boolean diffTruncated,
+            final List<Api.NewFile> newFiles,
+            final boolean newFilesTruncated,
+            final String error
+    ) {
         return new Api.TaskDiff(started, finished, beforeSha, afterSha, diffText, diffTruncated, newFiles, newFilesTruncated, error);
     }
 

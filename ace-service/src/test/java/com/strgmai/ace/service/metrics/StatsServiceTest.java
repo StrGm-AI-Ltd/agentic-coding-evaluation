@@ -47,12 +47,28 @@ class StatsServiceTest {
         assertTrue(ci[0] < ci[1]);
     }
 
-    private StatsService.RunSummary run(final String model, final String mode, final String registry, final int wall, final int tokens, double functional, final boolean valid) {
+    private StatsService.RunSummary run(
+            final String model,
+            final String mode,
+            final String registry,
+            final int wall,
+            final int tokens,
+            double functional,
+            final boolean valid
+    ) {
         return run(model, mode, registry, wall, tokens, functional, valid, Map.of());
     }
 
-    private StatsService.RunSummary run(String model, String mode, String registry, int wall, int tokens, double functional, boolean valid,
-                                        Map<String, String> checkStatus) {
+    private StatsService.RunSummary run(
+            String model,
+            String mode,
+            String registry,
+            int wall,
+            int tokens,
+            double functional,
+            boolean valid,
+            Map<String, String> checkStatus
+    ) {
         return new StatsService.RunSummary("results/x", "L7_full_platform", model, mode, functional, functional, null, null, valid,
                 List.of(), false, true, wall, tokens,
                 java.util.Map.ofEntries(

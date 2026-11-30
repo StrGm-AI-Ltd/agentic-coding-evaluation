@@ -283,7 +283,11 @@ public class MainLayout extends AppLayout {
         }
     }
 
-    private static SideNavItem navItem(final String label, final Class<? extends Component> view, final VaadinIcon icon) {
+    private static SideNavItem navItem(
+            final String label,
+            final Class<? extends Component> view,
+            final VaadinIcon icon
+    ) {
         final var item = new SideNavItem(label, view, new Icon(icon));
         item.setMatchNested(true);
         return item;

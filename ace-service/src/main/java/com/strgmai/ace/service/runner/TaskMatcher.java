@@ -44,7 +44,12 @@ public class TaskMatcher {
     private final ProviderStore providerStore;
     private final LocalModelBackend backend;
 
-    public TaskMatcher(final BenchProperties props, final ReferenceAgent agent, final ProviderStore providerStore, final LocalModelBackend backend) {
+    public TaskMatcher(
+            final BenchProperties props,
+            final ReferenceAgent agent,
+            final ProviderStore providerStore,
+            final LocalModelBackend backend
+    ) {
         this.props = props;
         this.agent = agent;
         this.providerStore = providerStore;
@@ -74,8 +79,12 @@ public class TaskMatcher {
      *  default) vs "provider/model" (external) convention. rd is where the prompt/reply get logged
      *  for inspection - the caller's choice (BenchController uses run A's own
      *  resultsDir/compare/ subfolder, kept out of that run's own benchmark data). */
-    public List<TaskMatch> match(final List<PlanTask> aTasks, final List<PlanTask> bTasks,
-                                  final String reviewerModel, final Path rd) throws Exception {
+    public List<TaskMatch> match(
+            final List<PlanTask> aTasks,
+            final List<PlanTask> bTasks,
+            final String reviewerModel,
+            final Path rd
+    ) throws Exception {
         if (aTasks.isEmpty() || bTasks.isEmpty()) return List.of();
         final String prompt = buildPrompt(aTasks, bTasks);
         final String localPrefix = backend.providerKey() + "/";
@@ -117,7 +126,11 @@ public class TaskMatcher {
      *  around the expected lines (same resilience convention as Packs.parseSelfReview): an
      *  unparseable or missing line for a given A task, or a B id the model invented that isn't
      *  actually in bTasks, both fall back to "no match" rather than failing the whole call. */
-    static List<TaskMatch> parseReply(final String reply, final List<PlanTask> aTasks, final List<PlanTask> bTasks) {
+    static List<TaskMatch> parseReply(
+            final String reply,
+            final List<PlanTask> aTasks,
+            final List<PlanTask> bTasks
+    ) {
         final Pattern linePattern = Pattern.compile("^\\s*(\\S+)\\s*->\\s*(\\S+)\\s*$");
         final Map<String, String> byAId = new LinkedHashMap<>();
         for (final String line : reply.split("\n")) {

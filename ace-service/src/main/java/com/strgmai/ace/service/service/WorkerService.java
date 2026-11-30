@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static java.lang.System.currentTimeMillis;
 import static java.nio.file.StandardOpenOption.CREATE;
 import static java.nio.file.StandardOpenOption.WRITE;
+import static java.time.Instant.now;
 import static java.util.stream.Collectors.toSet;
 
 /** Port of service/worker.py: runs queued benchmark jobs ONE AT A TIME (two would share the model
@@ -51,9 +52,19 @@ public class WorkerService {
     private final RunRetention retention;
     private final JobDockerSidecar dockerSidecar;
 
-    public WorkerService(JobQueue queue, RunBench runBench, ImporterService importer, ExperimentsService experiments,
-                         Preflight preflight, TreatmentPin pin, BenchProperties props, ContextProbe probe, RecordingProxyFactory proxies,
-                         RunRetention retention, JobDockerSidecar dockerSidecar) {
+    public WorkerService(
+            JobQueue queue,
+            RunBench runBench,
+            ImporterService importer,
+            ExperimentsService experiments,
+            Preflight preflight,
+            TreatmentPin pin,
+            BenchProperties props,
+            ContextProbe probe,
+            RecordingProxyFactory proxies,
+            RunRetention retention,
+            JobDockerSidecar dockerSidecar
+    ) {
         this.queue = queue; this.runBench = runBench; this.importer = importer; this.experiments = experiments;
         this.preflight = preflight; this.pin = pin; this.props = props; this.probe = probe; this.proxies = proxies;
         this.retention = retention; this.dockerSidecar = dockerSidecar;
@@ -208,7 +219,7 @@ public class WorkerService {
                 queue.started(job.id(), (int) ProcessHandle.current().pid(), null);
                 log.info("job {}: started {} ({})", job.id(), job.runId(), job.argv());
                 currentRunDir = Path.of(props.resultsDir(), job.runId());
-                currentJobStartedAt = Instant.now();
+                currentJobStartedAt = now();
                 final Map<String, Object> cfg = JobCfgFactory.build(job.argv(), props, job.taskOverrides());
                 final String mode = flag(job.argv(), "--mode") != null ? flag(job.argv(), "--mode") : "monolithic";
                 final String planSource = flag(job.argv(), "--plan-source") != null ? flag(job.argv(), "--plan-source") : "agent";

@@ -23,7 +23,15 @@ public class TradingService {
             "AAPL", new BigDecimal("10.00"), "TSLA", new BigDecimal("250.00"), "EURUSD", new BigDecimal("1.0850"));
 
     public record Account(String id, String currency, BigDecimal balance) {}
-    public record Order(String orderId, String status, String side, String symbol, BigDecimal quantity, BigDecimal limitPrice, Instant executedAt) {}
+    public record Order(
+            String orderId,
+            String status,
+            String side,
+            String symbol,
+            BigDecimal quantity,
+            BigDecimal limitPrice,
+            Instant executedAt
+    ) {}
     record LedgerEntry(Instant ts, String accountId, String symbol, String side, BigDecimal qty) {}
 
     private final Map<String, Account> accounts = new ConcurrentHashMap<>();
@@ -82,7 +90,14 @@ public class TradingService {
     }
 
     /** orders: BUY needs funds (422), SELL needs holdings (422); both write the ledger and fill at the limit price */
-    public OrderOutcome order(final String accountId, final String symbol, final String side, final String quantity, final String limitPrice, final String idempotencyKey) {
+    public OrderOutcome order(
+            final String accountId,
+            final String symbol,
+            final String side,
+            final String quantity,
+            final String limitPrice,
+            final String idempotencyKey
+    ) {
         if (idempotencyKey != null && !bug("noidem")) {
             final Idem hit = idem.get(idempotencyKey);
             if (hit != null && hit.expires().isAfter(now())) return new OrderOutcome(200, orderView(orders.get(hit.orderId())), null);
@@ -185,7 +200,13 @@ public class TradingService {
         return held;
     }
 
-    private Order filled(final String id, final String side, final String sym, final BigDecimal qty, final BigDecimal px) {
+    private Order filled(
+            final String id,
+            final String side,
+            final String sym,
+            final BigDecimal qty,
+            final BigDecimal px
+    ) {
         return new Order(id, "FILLED", side, sym, qty, px, now());
     }
 

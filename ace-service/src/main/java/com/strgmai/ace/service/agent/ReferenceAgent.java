@@ -35,6 +35,7 @@ import static java.lang.System.currentTimeMillis;
 import static java.lang.System.getenv;
 import static java.lang.System.nanoTime;
 import static java.lang.Thread.currentThread;
+import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 /** Port of runner/agent_loop.py, the reference agent, on LangChain4j. The harness owns every part
@@ -144,8 +145,19 @@ public class ReferenceAgent {
      *  field, that clearly-articulated status was simply unrecoverable after the fact; RunBench's
      *  own rescueStep() uses it to salvage one instead of reporting "unfinished" over information
      *  the model did, in substance, already provide. */
-    public record SessionResult(String id, int rc, double seconds, String finish, String lastText, int turns, int toolErrors,
-                                int compactions, Path sessionFile, Instant start, Instant end) {}
+    public record SessionResult(
+            String id,
+            int rc,
+            double seconds,
+            String finish,
+            String lastText,
+            int turns,
+            int toolErrors,
+            int compactions,
+            Path sessionFile,
+            Instant start,
+            Instant end
+    ) {}
 
     /** a mid-task trajectory check, invoked every N turns from inside the loop below (turn count
      *  is never observable from outside this method, so the hook has to live here). `trajectory`
@@ -189,7 +201,11 @@ public class ReferenceAgent {
     private final BenchProperties props;
     private final ProviderStore providerStore;
 
-    public ReferenceAgent(BenchProperties props, ProviderStore providerStore, OperationsProperties operations) {
+    public ReferenceAgent(
+            BenchProperties props,
+            ProviderStore providerStore,
+            OperationsProperties operations
+    ) {
         this.props = props;
         this.providerStore = providerStore;
         this.streamIdleTimeoutMs = operations.streamIdleTimeoutSec() * 1000L;
@@ -200,7 +216,10 @@ public class ReferenceAgent {
      *  the model structurally cannot call a tool it was never told exists, matching
      *  AgentSession.compact()'s own identical check for which stub wording to write (a disabled
      *  session's stub never points at a tool this list doesn't offer). */
-    static List<ToolSpecification> toolSpecs(final boolean recallEnabled, final boolean lessonRecordingEnabled) {
+    static List<ToolSpecification> toolSpecs(
+            final boolean recallEnabled,
+            final boolean lessonRecordingEnabled
+    ) {
         final var specs = new ArrayList<ToolSpecification>(List.of(
                 ToolSpecification.builder().name("read")
                         .description("Read a text file (or a line range of it). Prefer ranges: locate with `bash` (grep -n) first, then read only what you need.")
@@ -276,9 +295,19 @@ public class ReferenceAgent {
 
     /** run one non-interactive session (or a continuation). The proxy for this session is passed in:
      *  the caller (RunBench) starts a fresh proxy per phase/task with that session's token budget. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Map<String, String> extraEnv) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Map<String, String> extraEnv
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, reason -> {}, DEFAULT_FIRST_TOKEN_TIMEOUT_MS, props.compactionTrigger(), DEFAULT_MAX_TURNS, null, extraEnv);
     }
 
@@ -299,9 +328,24 @@ public class ReferenceAgent {
      *  `maxTurns` (#95) overrides DEFAULT_MAX_TURNS: unlike every other phase/session budget, this
      *  turn cap used to be a hardcoded local constant with no run-level override at all - a session
      *  behaving correctly but genuinely needing more turns for a large task had no knob to reach for. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, null);
     }
 
@@ -310,9 +354,25 @@ public class ReferenceAgent {
      *  convenience overload above with judge=null; only RunBench's own task-loop call sites build
      *  a real one, since the judge is deliberately scoped to a task's own main implementation
      *  session, not every session kind. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, null);
     }
 
@@ -321,9 +381,26 @@ public class ReferenceAgent {
      *  fast path); every other call site goes through one of the convenience overloads above with
      *  finalTurn=null. advisoryOnly defaults to false here since Judge's own session (the only
      *  caller that needs advisoryOnly=true) has no use for a trailing handoff-style ask either. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, FinalTurn finalTurn) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            FinalTurn finalTurn
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, false, finalTurn);
     }
 
@@ -339,15 +416,50 @@ public class ReferenceAgent {
      *  still decide to "just fix it" and mutate the task's real files mid-task, exactly what this
      *  checkpoint must never do. With no tool specs offered, `calls` below is always empty, so the
      *  loop always returns after turn 1 - JUDGE_MAX_TURNS stays only as a defensive cap. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            boolean advisoryOnly
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, advisoryOnly, null);
     }
 
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly, FinalTurn finalTurn) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            boolean advisoryOnly,
+            FinalTurn finalTurn
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, advisoryOnly, finalTurn, null);
     }
 
@@ -374,9 +486,28 @@ public class ReferenceAgent {
      *  2-arg overload (no prompt_tokens_before - see its own javadoc) records nearly every compaction
      *  event this harness produces, not the reactive 3-arg one; the Stats tab's "Reclaimed context"
      *  figures stay empty far more often than this method's own original design anticipated. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly, FinalTurn finalTurn, Integer compactOnLoadKeepRecentTurns) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            boolean advisoryOnly,
+            FinalTurn finalTurn,
+            Integer compactOnLoadKeepRecentTurns
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, advisoryOnly, finalTurn, compactOnLoadKeepRecentTurns, CompactionStrategies.DEFAULT);
     }
 
@@ -387,9 +518,29 @@ public class ReferenceAgent {
      *  existing behavior, unchanged); only RunBench's own main task-session call site
      *  (sessionWithPolicy, the one place #417's own diminishing-returns problem was found) resolves
      *  and passes a real, possibly task-overridden list. */
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly, FinalTurn finalTurn, Integer compactOnLoadKeepRecentTurns, List<String> compactionStrategies) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            boolean advisoryOnly,
+            FinalTurn finalTurn,
+            Integer compactOnLoadKeepRecentTurns,
+            List<String> compactionStrategies
+    ) throws Exception {
         return run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase, abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, advisoryOnly, finalTurn, compactOnLoadKeepRecentTurns, compactionStrategies, null);
     }
 
@@ -397,11 +548,32 @@ public class ReferenceAgent {
      *  javadoc. null (every call site above) means the tool is unavailable for this session;
      *  only RunBench's own task-loop and handoff call sites build a real one. */
     //todo ReferenceAgent should be LangChain AiService
-    public SessionResult run(String name, String instruction, long wallSec, Long tokenBudget,
-                             Path sessionDir, String sessionId, boolean continueSession,
-                             String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly, FinalTurn finalTurn, Integer compactOnLoadKeepRecentTurns, List<String> compactionStrategies, LessonRecorder lessonRecorder) throws Exception {
+    public SessionResult run(
+            String name,
+            String instruction,
+            long wallSec,
+            Long tokenBudget,
+            Path sessionDir,
+            String sessionId,
+            boolean continueSession,
+            String appendSystem,
+            String cwd,
+            String proxyBase,
+            Consumer<String> abortProxy,
+            long firstTokenTimeoutMs,
+            int compactionTrigger,
+            int maxTurns,
+            String model,
+            Map<String, String> extraEnv,
+            JudgeCheckpoint judge,
+            boolean advisoryOnly,
+            FinalTurn finalTurn,
+            Integer compactOnLoadKeepRecentTurns,
+            List<String> compactionStrategies,
+            LessonRecorder lessonRecorder
+    ) throws Exception {
         final long t0 = nanoTime();
-        final var start = Instant.now();
+        final var start = now();
         final String reasoningEffort = DEFAULT_REASONING.getOrDefault(reasoningKind(name), "medium");
         final var session = new AgentSession(sessionDir, sessionId, continueSession);
         List<ChatMessage> msgs;
@@ -704,9 +876,20 @@ public class ReferenceAgent {
         return result(name, rc, t0, finish, null, turns, toolErrors, compactions, session, start);
     }
 
-    private SessionResult result(final String id, final int rc, final long t0, final String finish, final String lastText, final int turns, final int toolErrors, final int compactions, final AgentSession s, final Instant start) {
+    private SessionResult result(
+            final String id,
+            final int rc,
+            final long t0,
+            final String finish,
+            final String lastText,
+            final int turns,
+            final int toolErrors,
+            final int compactions,
+            final AgentSession s,
+            final Instant start
+    ) {
         final double secs = (nanoTime() - t0) / 1e9;
-        return new SessionResult(id, rc, round(secs * 10) / 10.0, finish, lastText, turns, toolErrors, compactions, s.path(), start, Instant.now());
+        return new SessionResult(id, rc, round(secs * 10) / 10.0, finish, lastText, turns, toolErrors, compactions, s.path(), start, now());
     }
 
     /** #417 follow-up review (C12): bounds how many times the SAME archived tool-call id may be
@@ -726,17 +909,32 @@ public class ReferenceAgent {
      *  not care about #423/#424 specifically (this class's own tests exercising read/write/edit,
      *  or recall WHILE enabled) - both toggles are on by default, matching today's own existing
      *  behavior before either had an off switch. */
-    static AgentTools.Outcome executeTool(final String name, final Map<String, Object> args, final String cwd, final Map<String, String> env,
-                                           final String sessionName, final AgentSession session, final Map<String, Integer> recallCounts,
-                                           final List<String> enabledStrategies) {
+    static AgentTools.Outcome executeTool(
+            final String name,
+            final Map<String, Object> args,
+            final String cwd,
+            final Map<String, String> env,
+            final String sessionName,
+            final AgentSession session,
+            final Map<String, Integer> recallCounts,
+            final List<String> enabledStrategies
+    ) {
         return executeTool(name, args, cwd, env, sessionName, session, recallCounts, enabledStrategies, null);
     }
 
     /** #332: `lessonRecorder` backs the record_lesson case below - null (every call site above)
      *  means the tool is unavailable, same convention as every other optional capability here. */
-    static AgentTools.Outcome executeTool(final String name, final Map<String, Object> args, final String cwd, final Map<String, String> env,
-                                           final String sessionName, final AgentSession session, final Map<String, Integer> recallCounts,
-                                           final List<String> enabledStrategies, final LessonRecorder lessonRecorder) {
+    static AgentTools.Outcome executeTool(
+            final String name,
+            final Map<String, Object> args,
+            final String cwd,
+            final Map<String, String> env,
+            final String sessionName,
+            final AgentSession session,
+            final Map<String, Integer> recallCounts,
+            final List<String> enabledStrategies,
+            final LessonRecorder lessonRecorder
+    ) {
         try {
             // #700, found live repeatedly (job 9313fd3f and others): a model under heavy
             // compaction sometimes echoes AgentSession's own DROPPED_ARGS placeholder
@@ -817,7 +1015,10 @@ public class ReferenceAgent {
      *  the whole turn loop (rc=2) instead of just costing the one turn. Mirrors AgentSession's own
      *  {"_unparsed": ...} rewrite exactly, so a resumed (--continue) session and a live turn loop
      *  see byte-identical history for the same malformed call. */
-    static AiMessage sanitizedForHistory(final AiMessage ai, final List<ToolExecutionRequest> calls) throws com.fasterxml.jackson.core.JsonProcessingException {
+    static AiMessage sanitizedForHistory(
+            final AiMessage ai,
+            final List<ToolExecutionRequest> calls
+    ) throws com.fasterxml.jackson.core.JsonProcessingException {
         if (calls.isEmpty()) return ai;
         boolean anyBad = false;
         final List<ToolExecutionRequest> fixed = new ArrayList<>(calls.size());
@@ -855,7 +1056,13 @@ public class ReferenceAgent {
      *  harness's own task-wall timeout both just look like Thread.interrupt()); the harness's own
      *  runBounded names the more specific "task-wall budget exceeded" reason itself when that is
      *  the actual cause, which may race harmlessly with this generic one (both diagnostic only). */
-    ChatResponse chatWithRetry(final StreamingChatModel model, final ChatRequest req, final long deadline, final Consumer<String> abortProxy, final long firstTokenTimeoutMs) {
+    ChatResponse chatWithRetry(
+            final StreamingChatModel model,
+            final ChatRequest req,
+            final long deadline,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs
+    ) {
         RuntimeException last = null;
         long delay = 2000;
         for (int attempt = 0; attempt < 4; attempt++) {
@@ -975,8 +1182,12 @@ public class ReferenceAgent {
      *  streamIdleTimeoutMs (only after - see its own comment on why 30 minutes doesn't repeat
      *  2026-09-25's false-positive). Past both, only the harness's task-wall timeout (an external
      *  interrupt) bounds this further. */
-    private static ChatResponse awaitStream(final StreamCollector collector, final long firstTokenTimeoutMs, final long streamIdleTimeoutMs,
-            final long streamPollMs) throws InterruptedException {
+    private static ChatResponse awaitStream(
+            final StreamCollector collector,
+            final long firstTokenTimeoutMs,
+            final long streamIdleTimeoutMs,
+            final long streamPollMs
+    ) throws InterruptedException {
         while (true) {
             try {
                 return collector.future.get(streamPollMs, MILLISECONDS);
@@ -1018,13 +1229,22 @@ public class ReferenceAgent {
         private volatile boolean gotFirstToken = false;
         private volatile StreamingHandle handle;
 
-        @Override public void onPartialResponse(final PartialResponse response, final PartialResponseContext context) {
+        @Override public void onPartialResponse(
+                final PartialResponse response,
+                final PartialResponseContext context
+        ) {
             touch(context.streamingHandle());
         }
-        @Override public void onPartialThinking(final PartialThinking thinking, final PartialThinkingContext context) {
+        @Override public void onPartialThinking(
+                final PartialThinking thinking,
+                final PartialThinkingContext context
+        ) {
             touch(context.streamingHandle());
         }
-        @Override public void onPartialToolCall(final PartialToolCall toolCall, final PartialToolCallContext context) {
+        @Override public void onPartialToolCall(
+                final PartialToolCall toolCall,
+                final PartialToolCallContext context
+        ) {
             touch(context.streamingHandle());
         }
         @Override public void onCompleteResponse(final ChatResponse response) { future.complete(response); }

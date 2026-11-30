@@ -53,7 +53,9 @@ class PiAgentTest {
     }
 
     @Test
-    void patchBaseUrlRewritesOnlyTheOmlxProviderBaseUrl(@TempDir final Path tmp) throws IOException {
+    void patchBaseUrlRewritesOnlyTheOmlxProviderBaseUrl(
+            @TempDir final Path tmp
+    ) throws IOException {
         final Path modelsJson = tmp.resolve(".pi/agent/models.json");
         Files.createDirectories(modelsJson.getParent());
         Files.writeString(modelsJson, """

@@ -224,8 +224,11 @@ class ServiceClientWireTest {
         throw new IllegalStateException("unexpected " + method + " " + uri);
     }
 
-    private static void respond(com.sun.net.httpserver.HttpExchange exchange, int status, String body)
-            throws IOException {
+    private static void respond(
+            com.sun.net.httpserver.HttpExchange exchange,
+            int status,
+            String body
+    ) throws IOException {
         byte[] bytes = body.getBytes(UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);

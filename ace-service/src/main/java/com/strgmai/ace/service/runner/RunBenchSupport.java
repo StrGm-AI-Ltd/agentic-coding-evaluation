@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import static java.lang.System.getenv;
 import static java.nio.file.StandardOpenOption.CREATE;
 import static java.nio.file.StandardOpenOption.WRITE;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparing;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
@@ -51,7 +52,12 @@ public final class RunBenchSupport {
         } catch (IOException e) { throw new IllegalStateException("cannot lock " + lockPath + ": " + e, e); }
     }
 
-    public static Map<String, String> scrubbedEnv(final String home, final String runId, final String javaHome, final String dockerHost) {
+    public static Map<String, String> scrubbedEnv(
+            final String home,
+            final String runId,
+            final String javaHome,
+            final String dockerHost
+    ) {
         final Map<String, String> env = new LinkedHashMap<>();
         for (String k : List.of("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR", "SHELL")) {   // PATH/LANG/TMPDIR only - no operator tokens
             final String v = getenv(k);
@@ -104,7 +110,10 @@ public final class RunBenchSupport {
             "build/", ".gradle/", ".gradle-cache/", "target/", "node_modules/", "out/", "dist/", ".idea/", ".toolchains/", "gradle-dist/");
 
     /** commit + tag; returns the commit SHA. Build outputs never enter a snapshot. */
-    public static String snapshot(final Path ws, final String tag) throws IOException, InterruptedException {
+    public static String snapshot(
+            final Path ws,
+            final String tag
+    ) throws IOException, InterruptedException {
         if (!Files.exists(ws.resolve(".git"))) {   // a worktree has a .git FILE pointing at the main repo: it is already initialised
             runGit(ws, "init", "-q");
             runGit(ws, "config", "user.email", "bench@local");
@@ -215,7 +224,10 @@ public final class RunBenchSupport {
         }
     }
 
-    public static void clearStaleProgressLine(final Path ws, final String taskId) throws IOException {
+    public static void clearStaleProgressLine(
+            final Path ws,
+            final String taskId
+    ) throws IOException {
         final Path progress = ws.resolve("docs/PROGRESS.md");
         if (!Files.isRegularFile(progress)) return;
         final List<String> lines = Files.readAllLines(progress);
@@ -256,7 +268,10 @@ public final class RunBenchSupport {
      *  and "No tags can describe '<sha>'. Try --always, ..." once a LATER phase/* tag exists
      *  elsewhere in the repo but isn't an ancestor of this particular ref (ref is phase/p0^ itself,
      *  the commit right before Definition's own tag - the scenario actually seen live). */
-    public static String nearestPhaseTagSha(final Path ws, final String ref) throws IOException, InterruptedException {
+    public static String nearestPhaseTagSha(
+            final Path ws,
+            final String ref
+    ) throws IOException, InterruptedException {
         final var cmd = new ArrayList<>(List.of("git", "-C", ws.toString(), "describe", "--tags", "--match", "phase/*", "--abbrev=0", ref));
         final var r = DockerService.proc(60, null, null, cmd.toArray(new String[0]));
         if (r.rc() != 0) {
@@ -276,7 +291,10 @@ public final class RunBenchSupport {
      *  buffer and block the child on write, hanging this thread forever with no timeout to recover.
      *  Routed through DockerService.sh(), which already drains both streams concurrently and
      *  enforces a bound, rather than maintaining a second, unguarded git-invocation path. */
-    public static String gitOut(final Path ws, final String... args) throws IOException, InterruptedException {
+    public static String gitOut(
+            final Path ws,
+            final String... args
+    ) throws IOException, InterruptedException {
         // proc(), not sh(): sh() merges stdout+stderr into one string, but callers of gitOut() rely
         // on getting back ONLY stdout on success (e.g. a bare commit SHA) - git occasionally writes
         // advisory text to stderr even on a successful (rc=0) call, which merging would corrupt.
@@ -287,7 +305,10 @@ public final class RunBenchSupport {
         return r.out().strip();
     }
 
-    static void runGit(final Path ws, final String... args) throws IOException, InterruptedException {
+    static void runGit(
+            final Path ws,
+            final String... args
+    ) throws IOException, InterruptedException {
         final List<String> cmd = new ArrayList<>(List.of("git", "-C", ws.toString()));
         cmd.addAll(List.of(args));
         final var r = DockerService.proc(60, null, null, cmd.toArray(new String[0]));
@@ -300,8 +321,8 @@ public final class RunBenchSupport {
         return Optional.empty();
     }
 
-    public static String nowIso() { return Instant.now().toString(); }
-    public static long secondsSince(Instant t0) { return Duration.between(t0, Instant.now()).getSeconds(); }
+    public static String nowIso() { return now().toString(); }
+    public static long secondsSince(Instant t0) { return Duration.between(t0, now()).getSeconds(); }
 
     /** Runs one agent call on its own virtual thread and enforces wallSec PREEMPTIVELY - even
      *  mid-request, not just between turns. The run's own task-wall budget (the run's own params,
@@ -328,10 +349,15 @@ public final class RunBenchSupport {
      *  down - cancel the inner future the same way, then propagate (not swallow) so the caller chain
      *  unwinds all the way to WorkerService's own cancellation handling instead of silently moving
      *  on to the next task. */
-    public static ReferenceAgent.SessionResult runBounded(final long wallSec, final String name, final Path sessionDir,
-                                                            final String sessionId, final Consumer<String> abortProxy,
-                                                            final Callable<ReferenceAgent.SessionResult> call) throws Exception {
-        final Instant start = Instant.now();
+    public static ReferenceAgent.SessionResult runBounded(
+            final long wallSec,
+            final String name,
+            final Path sessionDir,
+            final String sessionId,
+            final Consumer<String> abortProxy,
+            final Callable<ReferenceAgent.SessionResult> call
+    ) throws Exception {
+        final Instant start = now();
         try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
             final Future<ReferenceAgent.SessionResult> future = exec.submit(call);
             try {
@@ -344,7 +370,7 @@ public final class RunBenchSupport {
                 final Path sessionFile = findSessionFile(sessionDir, sessionId);
                 final RecoveredCounts recovered = recoverCountsOnTimeout(sessionFile);
                 return new ReferenceAgent.SessionResult(name, 124, wallSec, null, null, recovered.turns(), recovered.toolErrors(),
-                        recovered.compactions(), sessionFile, start, Instant.now());
+                        recovered.compactions(), sessionFile, start, now());
             } catch (InterruptedException ie) {
                 abortProxy.accept("cancelled");
                 future.cancel(true);

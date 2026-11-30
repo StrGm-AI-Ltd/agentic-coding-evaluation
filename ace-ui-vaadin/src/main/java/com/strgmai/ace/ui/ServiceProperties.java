@@ -19,7 +19,8 @@ public record ServiceProperties(
         // (docker daemon, git, the pinned JDK, the model server, then a full test run) in one
         // synchronous call - the ordinary 15s readTimeout above is sized for fast REST
         // round-trips and routinely fires before the backend's own check finishes.
-        @DefaultValue("5m") Duration preflightReadTimeout) implements Serializable {
+        @DefaultValue("5m") Duration preflightReadTimeout
+) implements Serializable {
 
     /**
      * Pinned like the sibling session-serializable classes (ServiceClient, JobLiveState):

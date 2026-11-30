@@ -60,7 +60,10 @@ public class ApiExceptionHandler {
      *  report back over a connection that is already gone - just acknowledge at DEBUG and write no
      *  body at all. */
     @ExceptionHandler(AsyncRequestNotUsableException.class)
-    public void sseConnectionGone(final AsyncRequestNotUsableException e, final HttpServletRequest req) {
+    public void sseConnectionGone(
+            final AsyncRequestNotUsableException e,
+            final HttpServletRequest req
+    ) {
         log.debug("SSE connection no longer usable on {} {}: {}", req.getMethod(), req.getRequestURI(), e.toString());
     }
 
@@ -73,12 +76,18 @@ public class ApiExceptionHandler {
      *  names, paths, SQL) to any API caller - now that ACE's target audience is any local-model
      *  tinkerer, not only a single-machine setup that's never reverse-proxied. */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> serverError(final Exception e, final HttpServletRequest req) {
+    public ResponseEntity<Map<String, Object>> serverError(
+            final Exception e,
+            final HttpServletRequest req
+    ) {
         log.error("unhandled exception on {} {}", req.getMethod(), req.getRequestURI(), e);
         return ResponseEntity.status(INTERNAL_SERVER_ERROR).body(Map.of("detail", "internal error; see the server log for detail"));
     }
 
-    private static ResponseEntity<Map<String, Object>> body(final HttpStatus status, final Exception e) {
+    private static ResponseEntity<Map<String, Object>> body(
+            final HttpStatus status,
+            final Exception e
+    ) {
         final Map<String, Object> out = new LinkedHashMap<>();
         out.put("detail", e.getMessage() == null ? e.toString() : e.getMessage());
         return ResponseEntity.status(status).body(out);

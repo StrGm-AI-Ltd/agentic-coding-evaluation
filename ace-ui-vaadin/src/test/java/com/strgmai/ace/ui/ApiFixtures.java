@@ -39,7 +39,13 @@ final class ApiFixtures {
 
     /** An experiment-arm job as the experiments API returns it (no blocked_reason there). Takes a
      *  plain numeric id (not a real UUID) - only equality matters for these tests. */
-    static Api.ExperimentJob experimentJob(final long id, final String arm, final int repeat, final String runId, final String status) {
+    static Api.ExperimentJob experimentJob(
+            final long id,
+            final String arm,
+            final int repeat,
+            final String runId,
+            final String status
+    ) {
         return new Api.ExperimentJob(String.valueOf(id), arm, repeat, runId, status, null);
     }
 

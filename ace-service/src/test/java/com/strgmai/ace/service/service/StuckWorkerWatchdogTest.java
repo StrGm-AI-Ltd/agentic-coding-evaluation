@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 
+import static java.time.Instant.now;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,7 +36,7 @@ class StuckWorkerWatchdogTest {
     @Test
     void lastWriteTime_readsARealFilesMtime(@TempDir final Path dir) throws IOException {
         final var file = dir.resolve("interactions.jsonl");
-        final var before = Instant.now().minusSeconds(5);
+        final var before = now().minusSeconds(5);
         Files.writeString(file, "{}\n");
 
         final var mtime = StuckWorkerWatchdog.lastWriteTime(file);

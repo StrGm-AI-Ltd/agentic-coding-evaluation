@@ -62,13 +62,33 @@ public final class Trajectory {
         }
     }
 
-    public record Turn(Object seq, String ts, Object status, Object genTps, String task, boolean budgetExceeded,
-                       boolean clientAborted, boolean truncated, Object cachedTokens, Object promptTokens,
-                       Object completionTokens, Object nMessages, Object latency, Object ttft, String finish,
-                       int reasoningChars, int contentChars, List<ToolCall> toolCalls, boolean inDockerWindow) {}
+    public record Turn(
+            Object seq,
+            String ts,
+            Object status,
+            Object genTps,
+            String task,
+            boolean budgetExceeded,
+            boolean clientAborted,
+            boolean truncated,
+            Object cachedTokens,
+            Object promptTokens,
+            Object completionTokens,
+            Object nMessages,
+            Object latency,
+            Object ttft,
+            String finish,
+            int reasoningChars,
+            int contentChars,
+            List<ToolCall> toolCalls,
+            boolean inDockerWindow
+    ) {}
 
     /** normalize the journal's chat records into turns (streamed and non-streamed shapes) */
-    public static List<Turn> turnsFromProxy(final List<Map<String, Object>> recs, final LocalModelBackend backend) {
+    public static List<Turn> turnsFromProxy(
+            final List<Map<String, Object>> recs,
+            final LocalModelBackend backend
+    ) {
         final List<Turn> turns = new ArrayList<>();
         for (Map<String, Object> r : recs) {
             if (!String.valueOf(r.getOrDefault("path", "")).startsWith("/v1/chat/completions")) continue;
@@ -147,7 +167,11 @@ public final class Trajectory {
 
     /** the effectiveness summary; `derived` (manifest.derived) supplies the run's window and
      *  checkpoints so thresholds follow the setup (R5 C-16). */
-    public static Map<String, Object> analyze(List<Turn> turns, final Map<String, Object> derived, final List<Map<String, Object>> dockerWindows) {
+    public static Map<String, Object> analyze(
+            List<Turn> turns,
+            final Map<String, Object> derived,
+            final List<Map<String, Object>> dockerWindows
+    ) {
         final Map<String, Object> d = derived == null ? Map.of() : derived;
         final int ceiling = d.get("usable_context") instanceof Number n ? n.intValue() : 65536;
         final int trigger = d.get("compaction_trigger_tokens") instanceof Number n ? n.intValue() : 28000;
@@ -335,7 +359,10 @@ public final class Trajectory {
     }
 
     static int pTok(Turn t) { return t.promptTokens() instanceof Number n ? n.intValue() : 0; }
-    static Object medGenTps(final List<Turn> turns, final java.util.function.Predicate<Turn> regime) {
+    static Object medGenTps(
+            final List<Turn> turns,
+            final java.util.function.Predicate<Turn> regime
+    ) {
         List<Double> xs = turns.stream()
                 .filter(t -> t.genTps() instanceof Number)
                 .filter(regime)
@@ -402,7 +429,11 @@ public final class Trajectory {
 
     /** condensed, human/LLM-readable trajectory: one block per turn; COMPLETE by default, with a
      *  per-task turn index heading the file so a reviewer can jump (R4 C-14). */
-    public static String transcript(final List<Map<String, Object>> recs, final List<Turn> turns, final Map<String, String[]> taskWindows) {
+    public static String transcript(
+            final List<Map<String, Object>> recs,
+            final List<Turn> turns,
+            final Map<String, String[]> taskWindows
+    ) {
         final Map<Object, List<String>> results = toolResults(recs);
         final List<String> lines = new ArrayList<>(List.of("# Trajectory transcript (condensed by the harness)", ""));
         if (taskWindows != null && !taskWindows.isEmpty()) {
@@ -450,7 +481,10 @@ public final class Trajectory {
      *  (2 each, cap 10), upstream HTTP errors the agent could react to (1 each, cap 10),
      *  over-budget tasks (10 each, cap 30), tasks reported done that the harness verified RED (10
      *  each, cap 30). Not penalised (R4 C-13): test re-runs, budget refusals, proxy 502s, stalls. */
-    public static Map.Entry<Integer, Map<String, Integer>> objectiveIndex(final Map<String, Object> s, final Map<String, Object> manifest) {
+    public static Map.Entry<Integer, Map<String, Integer>> objectiveIndex(
+            final Map<String, Object> s,
+            final Map<String, Object> manifest
+    ) {
         final Map<String, Integer> pen = new LinkedHashMap<>();
         pen.put("thrash", min(20, 2 * ((Number) s.getOrDefault("identical_calls_repeated", 0)).intValue()));
         pen.put("pingpong", min(10, 2 * ((Number) s.getOrDefault("edit_read_pingpong", 0)).intValue()));

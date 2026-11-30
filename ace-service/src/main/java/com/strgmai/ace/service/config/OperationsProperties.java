@@ -28,5 +28,6 @@ public record OperationsProperties(
         int transcriptTailCapChars,
         int requestSpeedWindowToleranceSec,
         int judgeStampToleranceSec,
-        int stuckWorkerThresholdSec) {
+        int stuckWorkerThresholdSec
+) {
 }
