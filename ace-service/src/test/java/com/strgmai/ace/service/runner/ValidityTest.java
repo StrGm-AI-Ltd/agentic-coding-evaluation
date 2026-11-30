@@ -11,7 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
  *  (it is a result, censored symmetrically across the arms of a comparison). */
 class ValidityTest {
 
-    private static Map<String, Object> phase(final String id, Object rc, final String finish, final boolean artifact) {
+    private static Map<String, Object> phase(
+            final String id,
+            Object rc,
+            final String finish,
+            final boolean artifact
+    ) {
         final Map<String, Object> m = new java.util.LinkedHashMap<>();
         m.put("id", id); m.put("rc", rc); m.put("finish", finish); m.put("artifact_present", artifact);
         return m;

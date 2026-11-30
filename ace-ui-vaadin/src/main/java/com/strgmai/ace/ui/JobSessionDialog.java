@@ -32,8 +32,13 @@ final class JobSessionDialog {
     private JobSessionDialog() {
     }
 
-    static void open(final ServiceClient client, final String jobId, final Supplier<Api.Job> currentJob,
-            final JobLiveState.SessionRow row, final Runnable onChanged) {
+    static void open(
+            final ServiceClient client,
+            final String jobId,
+            final Supplier<Api.Job> currentJob,
+            final JobLiveState.SessionRow row,
+            final Runnable onChanged
+    ) {
         final String name = row.name();
         final var restartablePhases = Set.of("p0_definition", "p1_plan", "PARALLEL_PLAN");
         final var dialog = new com.vaadin.flow.component.dialog.Dialog();
@@ -138,8 +143,15 @@ final class JobSessionDialog {
     /** #264: the phase-session counterpart of the task dialog's own Restart tab - same static-form-
      *  built-once rule (never rebuilt by the polling loop, so mid-typed override values survive),
      *  same paused gate. No wrap-up fields: p0/p1/PARALLEL_PLAN have no wrap-up concept at all. */
-    private static void buildSessionRestartTab(final ServiceClient client, final String jobId, final Supplier<Api.Job> currentJob,
-            final String name, final com.vaadin.flow.component.dialog.Dialog dialog, final Div restartBody, final Runnable onChanged) {
+    private static void buildSessionRestartTab(
+            final ServiceClient client,
+            final String jobId,
+            final Supplier<Api.Job> currentJob,
+            final String name,
+            final com.vaadin.flow.component.dialog.Dialog dialog,
+            final Div restartBody,
+            final Runnable onChanged
+    ) {
         final var job = currentJob.get();
         if (job == null || !"paused".equals(job.status())) {
             restartBody.add(Panels.mono("Pause the run first - a session can only be restarted while the job is paused."));

@@ -110,7 +110,11 @@ final class TabManual {
      *  Mirrors FileViewerView's own "flex-grow:1 + overflow:auto, then expand()" markdown-body
      *  pattern exactly, for the same reason: a fixed-height pane with its OWN internal scroll,
      *  independent of the main content pane's scroll position. */
-    static void renderInto(final VerticalLayout container, final String wikiPage, final Runnable onClose) {
+    static void renderInto(
+            final VerticalLayout container,
+            final String wikiPage,
+            final Runnable onClose
+    ) {
         container.removeAll();
 
         final var title = new Span(wikiPage.replace('-', ' '));

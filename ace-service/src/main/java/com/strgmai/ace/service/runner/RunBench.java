@@ -74,7 +74,21 @@ public class RunBench {
     private final JobDockerSidecar dockerSidecar;
     private final ObjectMapper json = new ObjectMapper();
 
-    public RunBench(BenchProperties props, ReferenceAgent agent, PiAgent piAgent, RecordingProxyFactory proxies, RunOracle oracle, Reviews reviews, ContextProbe probe, Judge judge, Intervene intervene, PauseAfterTask pauseAfterTask, com.strgmai.ace.service.agent.ProviderStore providerStore, com.strgmai.ace.service.backend.LocalModelBackend backend, JobDockerSidecar dockerSidecar) {
+    public RunBench(
+            BenchProperties props,
+            ReferenceAgent agent,
+            PiAgent piAgent,
+            RecordingProxyFactory proxies,
+            RunOracle oracle,
+            Reviews reviews,
+            ContextProbe probe,
+            Judge judge,
+            Intervene intervene,
+            PauseAfterTask pauseAfterTask,
+            com.strgmai.ace.service.agent.ProviderStore providerStore,
+            com.strgmai.ace.service.backend.LocalModelBackend backend,
+            JobDockerSidecar dockerSidecar
+    ) {
         this.props = props; this.agent = agent; this.piAgent = piAgent; this.proxies = proxies; this.oracle = oracle; this.reviews = reviews; this.probe = probe; this.judge = judge; this.intervene = intervene; this.pauseAfterTask = pauseAfterTask;
         this.providerStore = providerStore; this.backend = backend; this.dockerSidecar = dockerSidecar;
     }
@@ -106,7 +120,11 @@ public class RunBench {
      *  p0_definition is optional); a rung that never had p1_plan/p2_implementation to begin with
      *  (phasesFor() falls back to "implement") is unaffected either way. Package-private: directly
      *  unit-tested. */
-    static void requirePlanAndImplementationPhases(final List<String> rungPhases, final List<String> wanted, final String task) {
+    static void requirePlanAndImplementationPhases(
+            final List<String> rungPhases,
+            final List<String> wanted,
+            final String task
+    ) {
         if (rungPhases.contains("p1_plan") && !wanted.contains("p1_plan")
                 || rungPhases.contains("p2_implementation") && !wanted.contains("p2_implementation"))
             throw new IllegalStateException("orchestrated mode always runs p1_plan and p2_implementation; "
@@ -188,7 +206,11 @@ public class RunBench {
                 + "\\*{0,3}\\s*\\|\\s*\\*{0,3}(\\w+)\\*{0,3}(?:\\s*\\|\\s*\\*{0,3}(.*))?$", CASE_INSENSITIVE);
     }
 
-    private static ReportedStatus scanProgressStatus(final Path ws, final String tid, final boolean excludeHarnessFallback) {
+    private static ReportedStatus scanProgressStatus(
+            final Path ws,
+            final String tid,
+            final boolean excludeHarnessFallback
+    ) {
         final Path p = ws.resolve("docs/PROGRESS.md");
         if (!Files.isRegularFile(p)) return null;
         try {
@@ -216,11 +238,19 @@ public class RunBench {
                 ? (Map<String, Object>) o : Map.of();
     }
 
-    static int effectiveInt(final Map<String, Object> override, final String key, final int fallback) {
+    static int effectiveInt(
+            final Map<String, Object> override,
+            final String key,
+            final int fallback
+    ) {
         return override.get(key) instanceof Number n ? n.intValue() : fallback;
     }
 
-    static long effectiveLong(final Map<String, Object> override, final String key, final long fallback) {
+    static long effectiveLong(
+            final Map<String, Object> override,
+            final String key,
+            final long fallback
+    ) {
         return override.get(key) instanceof Number n ? n.longValue() : fallback;
     }
 
@@ -242,7 +272,10 @@ public class RunBench {
      *  run-level one are the same comma-separated String shape phasesWanted() already uses for
      *  "phases" - not a JSON list - kept consistent on purpose so there is exactly one shape for this
      *  class of ordered-name-list config across the whole run/task-override surface. */
-    static List<String> effectiveCompactionStrategies(final Map<String, Object> override, final List<String> runLevel) {
+    static List<String> effectiveCompactionStrategies(
+            final Map<String, Object> override,
+            final List<String> runLevel
+    ) {
         return override.get("compaction_strategies") instanceof String s && !s.isBlank()
                 ? CompactionStrategies.parse(s) : runLevel;
     }
@@ -252,7 +285,10 @@ public class RunBench {
      *  sessionWithPolicy's own call site), since granularity has no meaning for any other
      *  phase/task session. null/blank at every level means "no explicit guidance" - today's own
      *  unconstrained behavior. */
-    static String effectiveTaskGranularity(final Map<String, Object> override, final String runLevel) {
+    static String effectiveTaskGranularity(
+            final Map<String, Object> override,
+            final String runLevel
+    ) {
         return override.get("task_granularity") instanceof String s && !s.isBlank() ? s : runLevel;
     }
 
@@ -264,7 +300,10 @@ public class RunBench {
      *  the run-level value in both cases, neither is task-overridable (the former has its own,
      *  separate agent-loop-side override already; the latter is a fact about the model server's
      *  own capacity, not a per-task choice). */
-    static RecordingProxy.SamplerOverrides effectiveSamplerOverrides(final Map<String, Object> cfg, final Map<String, Object> override) {
+    static RecordingProxy.SamplerOverrides effectiveSamplerOverrides(
+            final Map<String, Object> cfg,
+            final Map<String, Object> override
+    ) {
         final RecordingProxy.SamplerOverrides base = cfg.get("_sampler_overrides") instanceof RecordingProxy.SamplerOverrides so
                 ? so : RecordingProxy.SamplerOverrides.NONE;
         if (override.isEmpty()) return base;
@@ -285,7 +324,12 @@ public class RunBench {
      *  kind - p0_definition/p1_plan face the exact same per-call output ceiling as a task session,
      *  so excluding them (as this used to) just meant a truncated plan-writing turn silently
      *  killed the whole run instead of getting the same recovery chance a task already had. */
-    static boolean shouldRetryOnLengthFinish(final String finish, final int rc, final long wall, final long elapsedSec) {
+    static boolean shouldRetryOnLengthFinish(
+            final String finish,
+            final int rc,
+            final long wall,
+            final long elapsedSec
+    ) {
         return "length".equals(finish) && rc != 124 && (wall <= 0 || wall - elapsedSec > 120);
     }
 
@@ -297,8 +341,14 @@ public class RunBench {
      *  instead, gated on at least a fifth of BOTH budgets still being left - not worth a whole extra
      *  call otherwise, same reasoning as shouldRetryOnLengthFinish's own 120s floor. rc==124 (already
      *  wall-timed-out) is excluded the same way: nothing left to continue into. */
-    static boolean shouldReEngageOnEmptyStop(final String finish, final int rc, final long wall, final long elapsedSec,
-                                             final long tokens, final long spent) {
+    static boolean shouldReEngageOnEmptyStop(
+            final String finish,
+            final int rc,
+            final long wall,
+            final long elapsedSec,
+            final long tokens,
+            final long spent
+    ) {
         if (!"stop".equals(finish) || rc == 124) return false;
         final boolean wallOk = wall <= 0 || wall - elapsedSec > wall * 0.2;
         final boolean tokensOk = tokens <= 0 || tokens - spent > tokens * 0.2;
@@ -309,7 +359,10 @@ public class RunBench {
      *  restart override (RESTART_OVERRIDE_KEYS' own flat names) replacing the corresponding nested
      *  key. judge_wall_sec/judge_tokens are deliberately NOT task-overridable - the judge's own
      *  session budget is a run/operator-level choice, not exposed on the restart form. */
-    static Map<String, Object> effectiveJudgeCfg(final Map<String, Object> cfg, final Map<String, Object> taskOverride) {
+    static Map<String, Object> effectiveJudgeCfg(
+            final Map<String, Object> cfg,
+            final Map<String, Object> taskOverride
+    ) {
         final Map<String, Object> runLevel = cfg.get("judge") instanceof Map<?, ?> j ? (Map<String, Object>) j : Map.of();
         final Map<String, Object> out = new LinkedHashMap<>(runLevel);
         if (taskOverride.get("judge_enabled") instanceof Boolean b) out.put("enabled", b);
@@ -347,7 +400,11 @@ public class RunBench {
      *  recovery rather than snapping straight back to everyN on the first good verdict: the issue
      *  itself only specifies the tightening direction, and a hard reset risks flapping (tighten,
      *  reset, tighten, reset) if the agent's own trajectory oscillates right at the boundary. */
-    static int nextJudgeInterval(final int currentInterval, final int everyN, final boolean offTrack) {
+    static int nextJudgeInterval(
+            final int currentInterval,
+            final int everyN,
+            final boolean offTrack
+    ) {
         return offTrack ? max(1, currentInterval / 2) : min(everyN, currentInterval * 2);
     }
 
@@ -359,8 +416,17 @@ public class RunBench {
      *  real check's own recommendation - skipped (interval left unchanged) on a null
      *  recommendation, which means the judge call itself failed (Judge.checkpoint()'s own
      *  try/catch), not that it found anything to report. */
-    private ReferenceAgent.JudgeCheckpoint buildJudgeCheckpoint(final Map<String, Object> cfg, final String runId, final Path ws, final Path rd,
-            final String taskId, final String goal, final long effWall, final long effTokens, final Map<String, Object> taskOverride) {
+    private ReferenceAgent.JudgeCheckpoint buildJudgeCheckpoint(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path ws,
+            final Path rd,
+            final String taskId,
+            final String goal,
+            final long effWall,
+            final long effTokens,
+            final Map<String, Object> taskOverride
+    ) {
         final Map<String, Object> judgeCfg = effectiveJudgeCfg(cfg, taskOverride);
         final boolean judgeEnabled = Boolean.TRUE.equals(judgeCfg.get("enabled"));
         final int everyN = judgeCfg.get("every_n_turns") instanceof Number n ? n.intValue() : 10;
@@ -405,7 +471,11 @@ public class RunBench {
      *  truncated response on any of those calls from ever reaching this at all. The instruction text
      *  is the exact same Packs.handoffInstruction() the cold fallback path in handoffStep() already
      *  sends, so the ask itself is identical regardless of which path actually answers it. */
-    ReferenceAgent.FinalTurn buildHandoffFinalTurn(final List<String[]> handoffs, final Path ws, final String taskId) {
+    ReferenceAgent.FinalTurn buildHandoffFinalTurn(
+            final List<String[]> handoffs,
+            final Path ws,
+            final String taskId
+    ) {
         if (handoffs == null || RunBenchSupport.tagExists(ws, "phase/" + taskId + "-handoff")) return null;
         final boolean[] asked = {false};
         return trajectory -> {
@@ -423,7 +493,12 @@ public class RunBench {
      *  is off, same asymmetric "override can only add, not subtract" shape judge_enabled's own
      *  restart-tab checkbox already has. null (not a real callback) is what actually disables the
      *  tool - see ReferenceAgent's own "null means off" convention for judge/finalTurn. */
-    ReferenceAgent.LessonRecorder buildLessonRecorder(final Map<String, Object> cfg, final Map<String, Object> taskOverride, final Path rd, final String taskId) {
+    ReferenceAgent.LessonRecorder buildLessonRecorder(
+            final Map<String, Object> cfg,
+            final Map<String, Object> taskOverride,
+            final Path rd,
+            final String taskId
+    ) {
         final boolean enabled = taskOverride.get("lesson_recording_enabled") instanceof Boolean b
                 ? b : !Boolean.FALSE.equals(cfg.get("lesson_recording_enabled"));
         return enabled ? text -> recordLesson(cfg, rd, taskId, text) : null;
@@ -451,7 +526,14 @@ public class RunBench {
      *  failed to find a PARSEABLE status line in it (see its own call site), not that the model
      *  said nothing. Quoting what it actually said, capped, is both more honest and more
      *  actionable than implying genuine silence when there plainly wasn't any. */
-    static String fallbackTail(final int rc, final long wallSec, final int turns, final String endIso, final String upstreamError, final String lastText) {
+    static String fallbackTail(
+            final int rc,
+            final long wallSec,
+            final int turns,
+            final String endIso,
+            final String upstreamError,
+            final String lastText
+    ) {
         final String base = switch (rc) {
             case 2 -> " (the model's own call failed and its retries were exhausted - see the "
                     + "service log around " + endIso + " for the underlying error, e.g. an "
@@ -480,8 +562,16 @@ public class RunBench {
      *  when rescueStep() fired on this same attempt, its rescue_succeeded/rescue_rc/rescue_seconds
      *  - rec already carries them (set at RunBench.java:~1526) but this method never copied them
      *  before, so a rescued pass and a clean one wrote identical-looking lines. */
-    void logTaskAttempt(final Path rd, final Path ws, final String taskId, final Map<String, Object> override,
-                                final int effTaskWall, final long effTaskTokens, final int effMaxTurns, final Map<String, Object> rec) {
+    void logTaskAttempt(
+            final Path rd,
+            final Path ws,
+            final String taskId,
+            final Map<String, Object> override,
+            final int effTaskWall,
+            final long effTaskTokens,
+            final int effMaxTurns,
+            final Map<String, Object> rec
+    ) {
         try {
             final Map<String, Object> params = new LinkedHashMap<>();
             params.put("task_wall_sec", effTaskWall);
@@ -589,7 +679,13 @@ public class RunBench {
     //todo the run scenario should not be hardcoded
     //todo refactor
     @SuppressWarnings("unchecked")
-    public Map<String, Object> runOnce(final Map<String, Object> cfg, final String runId, String task, final String mode, final String planSource) throws Exception {
+    public Map<String, Object> runOnce(
+            final Map<String, Object> cfg,
+            final String runId,
+            String task,
+            final String mode,
+            final String planSource
+    ) throws Exception {
         final var resultsDir = Path.of((String) cfg.getOrDefault("results_root", props.resultsDir()));
         final Path rd = resultsDir.resolve(runId);
         Files.createDirectories(rd);
@@ -959,7 +1055,11 @@ public class RunBench {
      *  against a task that takes hours, so re-running them after every task is not worth gating on a
      *  "has anything actually changed" check - this is always called right after a task's own
      *  rc/handoff are already settled, so `manifest` is never mid-update when it's written out. */
-    private void snapshotRunProgress(final Path ws, final Path rd, final Map<String, Object> manifest) throws Exception {
+    private void snapshotRunProgress(
+            final Path ws,
+            final Path rd,
+            final Map<String, Object> manifest
+    ) throws Exception {
         writeManifest(rd, manifest);
         bundleWorkspace(ws, rd);
         exportSource(ws, rd);
@@ -980,7 +1080,16 @@ public class RunBench {
     }
 
     // ---------------- monolithic mode: one growing session per phase; the rung picks the phases
-    private void monolithicPhases(final Map<String, Object> cfg, final String runId, final Path rd, final Path ws, final Path journal, final Map<String, Object> manifest, final String promptText, String task) throws Exception {
+    private void monolithicPhases(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path rd,
+            final Path ws,
+            final Path journal,
+            final Map<String, Object> manifest,
+            final String promptText,
+            String task
+    ) throws Exception {
         final String rules = Boolean.TRUE.equals(cfg.get("system_rules")) ? Packs.hygiene() : null;
         List<String> phases = phasesFor(task);   // non-L7 rungs run the single `implement` phase with the rung's budget
         final String impl = phases.contains("p2_implementation") ? "p2_implementation" : "implement";
@@ -1042,14 +1151,22 @@ public class RunBench {
     /** the token-budget counterpart to implWall() above, falling back to the operator-wide
      *  BenchProperties.phaseTokens(pid) default (itself 0/unlimited unless configured) rather than
      *  the rung. */
-    static long implTokens(final Map<String, Object> cfg, final String pid, final BenchProperties props) {
+    static long implTokens(
+            final Map<String, Object> cfg,
+            final String pid,
+            final BenchProperties props
+    ) {
         return cfg.get("impl_tokens") instanceof Number it ? it.longValue() : props.phaseTokens(pid);
     }
 
     /** #228: --plan-tokens (cfg's "plan_tokens") is the p0_definition/p1_plan counterpart to
      *  implTokens() above - an explicit per-run override for the planning/definition phases' token
      *  budget, falling back to the same operator-wide BenchProperties.phaseTokens(pid) default. */
-    static long planTokens(final Map<String, Object> cfg, final String pid, final BenchProperties props) {
+    static long planTokens(
+            final Map<String, Object> cfg,
+            final String pid,
+            final BenchProperties props
+    ) {
         return cfg.get("plan_tokens") instanceof Number pt ? pt.longValue() : props.phaseTokens(pid);
     }
 
@@ -1058,7 +1175,11 @@ public class RunBench {
      *  operator-wide BenchProperties.phaseWall(pid) config when set (itself already read by
      *  orchestratedPhase() before this existed), and only then to the literal 900s this always
      *  defaulted to - so an operator who has configured nothing sees no behavior change. */
-    static long planWall(final Map<String, Object> cfg, final String pid, final BenchProperties props) {
+    static long planWall(
+            final Map<String, Object> cfg,
+            final String pid,
+            final BenchProperties props
+    ) {
         if (cfg.get("plan_wall_sec") instanceof Number pw) return pw.longValue();
         final int configured = props.phaseWall(pid);
         return configured > 0 ? configured : 900;
@@ -1076,11 +1197,25 @@ public class RunBench {
      *  ReferenceAgent - the ONLY thing sessionWithPolicy/runBounded's generic Future/timeout
      *  machinery needs is this exact return type, so neither of them had to change at all. Every
      *  call site swap below is a one-line change: agent.run(...) -> runAgentSession(cfg, ...). */
-    private ReferenceAgent.SessionResult runAgentSession(final Map<String, Object> cfg, final String name, final String instruction,
-            final long wallSec, final Long tokenBudget, final Path sessionDir, final String sessionId, final boolean continueSession,
-            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-            final Map<String, String> extraEnv) throws Exception {
+    private ReferenceAgent.SessionResult runAgentSession(
+            final Map<String, Object> cfg,
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv
+    ) throws Exception {
         return runAgentSession(cfg, name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase,
                 abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, null, null);
     }
@@ -1091,11 +1226,26 @@ public class RunBench {
      *  subprocess harness with no in-process turn loop to hook into at all (the judge needs live
      *  access to msgs, a LangChain4j-specific, in-process concept) - the judge is silently ignored
      *  on that branch rather than threaded through, since this feature cannot apply there. */
-    private ReferenceAgent.SessionResult runAgentSession(final Map<String, Object> cfg, final String name, final String instruction,
-            final long wallSec, final Long tokenBudget, final Path sessionDir, final String sessionId, final boolean continueSession,
-            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-            final Map<String, String> extraEnv, final ReferenceAgent.JudgeCheckpoint judge) throws Exception {
+    private ReferenceAgent.SessionResult runAgentSession(
+            final Map<String, Object> cfg,
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv,
+            final ReferenceAgent.JudgeCheckpoint judge
+    ) throws Exception {
         return runAgentSession(cfg, name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase,
                 abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, null, null);
     }
@@ -1105,11 +1255,27 @@ public class RunBench {
      *  real one (see its javadoc for why only there), everything else goes through one of the
      *  convenience overloads above with finalTurn=null. PiAgent ignores this the same way it
      *  already ignores judge, for the same reason (no in-process loop to hook into). */
-    private ReferenceAgent.SessionResult runAgentSession(final Map<String, Object> cfg, final String name, final String instruction,
-            final long wallSec, final Long tokenBudget, final Path sessionDir, final String sessionId, final boolean continueSession,
-            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-            final Map<String, String> extraEnv, final ReferenceAgent.JudgeCheckpoint judge, final ReferenceAgent.FinalTurn finalTurn) throws Exception {
+    private ReferenceAgent.SessionResult runAgentSession(
+            final Map<String, Object> cfg,
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv,
+            final ReferenceAgent.JudgeCheckpoint judge,
+            final ReferenceAgent.FinalTurn finalTurn
+    ) throws Exception {
         return runAgentSession(cfg, name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase,
                 abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, finalTurn, null);
     }
@@ -1120,12 +1286,28 @@ public class RunBench {
      *  goes through one of the convenience overloads above with compactionStrategies=null
      *  (ReferenceAgent defaults that to CompactionStrategies.DEFAULT itself, today's exact existing
      *  behavior). PiAgent ignores this the same way it already ignores judge/finalTurn. */
-    private ReferenceAgent.SessionResult runAgentSession(final Map<String, Object> cfg, final String name, final String instruction,
-            final long wallSec, final Long tokenBudget, final Path sessionDir, final String sessionId, final boolean continueSession,
-            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-            final Map<String, String> extraEnv, final ReferenceAgent.JudgeCheckpoint judge, final ReferenceAgent.FinalTurn finalTurn,
-            final List<String> compactionStrategies) throws Exception {
+    private ReferenceAgent.SessionResult runAgentSession(
+            final Map<String, Object> cfg,
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv,
+            final ReferenceAgent.JudgeCheckpoint judge,
+            final ReferenceAgent.FinalTurn finalTurn,
+            final List<String> compactionStrategies
+    ) throws Exception {
         return runAgentSession(cfg, name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase,
                 abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv, judge, finalTurn, compactionStrategies, null);
     }
@@ -1134,12 +1316,29 @@ public class RunBench {
      *  form above - only sessionWithPolicy's own main-session and handoff call sites ever pass a
      *  real one; every other call site goes through one of the convenience overloads above with
      *  lessonRecorder=null. PiAgent ignores this the same way it already ignores judge/finalTurn. */
-    private ReferenceAgent.SessionResult runAgentSession(final Map<String, Object> cfg, final String name, final String instruction,
-            final long wallSec, final Long tokenBudget, final Path sessionDir, final String sessionId, final boolean continueSession,
-            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-            final Map<String, String> extraEnv, final ReferenceAgent.JudgeCheckpoint judge, final ReferenceAgent.FinalTurn finalTurn,
-            final List<String> compactionStrategies, final ReferenceAgent.LessonRecorder lessonRecorder) throws Exception {
+    private ReferenceAgent.SessionResult runAgentSession(
+            final Map<String, Object> cfg,
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv,
+            final ReferenceAgent.JudgeCheckpoint judge,
+            final ReferenceAgent.FinalTurn finalTurn,
+            final List<String> compactionStrategies,
+            final ReferenceAgent.LessonRecorder lessonRecorder
+    ) throws Exception {
         return "pi".equals(cfg.get("harness"))
                 ? piAgent.run(name, instruction, wallSec, tokenBudget, sessionDir, sessionId, continueSession, appendSystem, cwd, proxyBase,
                         abortProxy, firstTokenTimeoutMs, compactionTrigger, maxTurns, model, extraEnv)
@@ -1158,24 +1357,60 @@ public class RunBench {
                         compactionStrategies == null ? CompactionStrategies.DEFAULT : compactionStrategies, lessonRecorder);
     }
 
-    private Map<String, Object> sessionWithPolicy(Map<String, Object> cfg, String runId, String name, String instruction,
-                                                  long wall, long tokens, Path rd, Path ws, Path journal,
-                                                  RecordingProxyFactory.ProxySession proxy, String appendSystem, String sessionId,
-                                                  Map<String, String> envOverride) throws Exception {
+    private Map<String, Object> sessionWithPolicy(
+            Map<String, Object> cfg,
+            String runId,
+            String name,
+            String instruction,
+            long wall,
+            long tokens,
+            Path rd,
+            Path ws,
+            Path journal,
+            RecordingProxyFactory.ProxySession proxy,
+            String appendSystem,
+            String sessionId,
+            Map<String, String> envOverride
+    ) throws Exception {
         return sessionWithPolicy(cfg, runId, name, instruction, wall, tokens, rd, ws, journal, proxy, appendSystem, sessionId, envOverride, false);
     }
 
-    private Map<String, Object> sessionWithPolicy(Map<String, Object> cfg, String runId, String name, String instruction,
-                                                  long wall, long tokens, Path rd, Path ws, Path journal,
-                                                  RecordingProxyFactory.ProxySession proxy, String appendSystem, String sessionId,
-                                                  Map<String, String> envOverride, boolean plainPlan) throws Exception {
+    private Map<String, Object> sessionWithPolicy(
+            Map<String, Object> cfg,
+            String runId,
+            String name,
+            String instruction,
+            long wall,
+            long tokens,
+            Path rd,
+            Path ws,
+            Path journal,
+            RecordingProxyFactory.ProxySession proxy,
+            String appendSystem,
+            String sessionId,
+            Map<String, String> envOverride,
+            boolean plainPlan
+    ) throws Exception {
         return sessionWithPolicy(cfg, runId, name, instruction, wall, tokens, rd, ws, journal, proxy, appendSystem, sessionId, envOverride, plainPlan, null);
     }
 
-    private Map<String, Object> sessionWithPolicy(Map<String, Object> cfg, String runId, String name, String instruction,
-                                                  long wall, long tokens, Path rd, Path ws, Path journal,
-                                                  RecordingProxyFactory.ProxySession proxy, String appendSystem, String sessionId,
-                                                  Map<String, String> envOverride, boolean plainPlan, ReferenceAgent.JudgeCheckpoint judge) throws Exception {
+    private Map<String, Object> sessionWithPolicy(
+            Map<String, Object> cfg,
+            String runId,
+            String name,
+            String instruction,
+            long wall,
+            long tokens,
+            Path rd,
+            Path ws,
+            Path journal,
+            RecordingProxyFactory.ProxySession proxy,
+            String appendSystem,
+            String sessionId,
+            Map<String, String> envOverride,
+            boolean plainPlan,
+            ReferenceAgent.JudgeCheckpoint judge
+    ) throws Exception {
         return sessionWithPolicy(cfg, runId, name, instruction, wall, tokens, rd, ws, journal, proxy, appendSystem, sessionId, envOverride, plainPlan, judge, null);
     }
 
@@ -1190,11 +1425,24 @@ public class RunBench {
      *  it's a one-shot, stateful closure (buildHandoffFinalTurn) that only actually asks once the
      *  task's own status is already on disk, so it safely fires on whichever of those three calls
      *  turns out to be genuinely last, never more than once. */
-    private Map<String, Object> sessionWithPolicy(Map<String, Object> cfg, String runId, String name, String instruction,
-                                                  long wall, long tokens, Path rd, Path ws, Path journal,
-                                                  RecordingProxyFactory.ProxySession proxy, String appendSystem, String sessionId,
-                                                  Map<String, String> envOverride, boolean plainPlan, ReferenceAgent.JudgeCheckpoint judge,
-                                                  ReferenceAgent.FinalTurn finalTurn) throws Exception {
+    private Map<String, Object> sessionWithPolicy(
+            Map<String, Object> cfg,
+            String runId,
+            String name,
+            String instruction,
+            long wall,
+            long tokens,
+            Path rd,
+            Path ws,
+            Path journal,
+            RecordingProxyFactory.ProxySession proxy,
+            String appendSystem,
+            String sessionId,
+            Map<String, String> envOverride,
+            boolean plainPlan,
+            ReferenceAgent.JudgeCheckpoint judge,
+            ReferenceAgent.FinalTurn finalTurn
+    ) throws Exception {
         return sessionWithPolicy(cfg, runId, name, instruction, wall, tokens, rd, ws, journal, proxy, appendSystem, sessionId, envOverride, plainPlan, judge, finalTurn, null);
     }
 
@@ -1203,11 +1451,25 @@ public class RunBench {
      *  finalTurn's own identical forwarding (a task may only get around to reporting a finding on
      *  whichever of those calls turns out to be genuinely last). Only the task loop's own
      *  main-session call and handoffStep's own cold-session call ever pass a real one. */
-    private Map<String, Object> sessionWithPolicy(Map<String, Object> cfg, String runId, String name, String instruction,
-                                                  long wall, long tokens, Path rd, Path ws, Path journal,
-                                                  RecordingProxyFactory.ProxySession proxy, String appendSystem, String sessionId,
-                                                  Map<String, String> envOverride, boolean plainPlan, ReferenceAgent.JudgeCheckpoint judge,
-                                                  ReferenceAgent.FinalTurn finalTurn, ReferenceAgent.LessonRecorder lessonRecorder) throws Exception {
+    private Map<String, Object> sessionWithPolicy(
+            Map<String, Object> cfg,
+            String runId,
+            String name,
+            String instruction,
+            long wall,
+            long tokens,
+            Path rd,
+            Path ws,
+            Path journal,
+            RecordingProxyFactory.ProxySession proxy,
+            String appendSystem,
+            String sessionId,
+            Map<String, String> envOverride,
+            boolean plainPlan,
+            ReferenceAgent.JudgeCheckpoint judge,
+            ReferenceAgent.FinalTurn finalTurn,
+            ReferenceAgent.LessonRecorder lessonRecorder
+    ) throws Exception {
         final Map<String, String> env = envOverride != null ? envOverride : (Map<String, String>) cfg.get("_agent_env");
         // the run's OWN requested model (--model=): a single worker JVM handles every queued job in
         // turn, so the operator-wide default (props.model()) is not per-run - passing null here would
@@ -1468,11 +1730,25 @@ public class RunBench {
      *  appended, without duplicating it inline. Deliberately does NOT commit the "phase/&lt;id&gt;"
      *  snapshot tag or clear mergeConflicts - the caller does that exactly once, after it has
      *  settled on a FINAL rec (the first attempt or the last retry), never per attempt. */
-    private Map<String, Object> runTaskAttempt(final Map<String, Object> cfg, final String runId, final Path rd, final Path ws,
-            final Path journal, final PlanTask t, final List<PlanTask> tasks, final Map<String, String[]> snapshots,
-            final String prev, final Path prevSession, final List<String[]> handoffs, final String prevVerified,
-            final List<String[]> mergeConflicts, final Map<String, Object> taskOverride, final long effTaskWall,
-            final long effTaskTokens, final String extraInstruction) throws Exception {
+    private Map<String, Object> runTaskAttempt(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path rd,
+            final Path ws,
+            final Path journal,
+            final PlanTask t,
+            final List<PlanTask> tasks,
+            final Map<String, String[]> snapshots,
+            final String prev,
+            final Path prevSession,
+            final List<String[]> handoffs,
+            final String prevVerified,
+            final List<String[]> mergeConflicts,
+            final Map<String, Object> taskOverride,
+            final long effTaskWall,
+            final long effTaskTokens,
+            final String extraInstruction
+    ) throws Exception {
         RunBenchSupport.clearStaleProgressLine(ws, t.id);
         final String tp = Packs.taskPack(ws, t, tasks, snapshots, doneSet(snapshots), prev, prevSession, handoffs, readLessons(rd), prevVerified, mergeConflicts.isEmpty() ? null : mergeConflicts, null);
         Files.writeString(rd.resolve("packs/" + t.id + ".md"), tp);
@@ -1498,9 +1774,20 @@ public class RunBench {
     }
 
     // ---------------- orchestrated mode: stable pack, task packs, parallel waves, merge, FIX, integration
-    private void orchestratedPhase(Map<String, Object> cfg, String runId, Path rd, Path ws, Path home, Path journal,
-                                   Map<String, Object> manifest, String planSource, String promptText, int taskWall, long taskTokens,
-                                   String task) throws Exception {
+    private void orchestratedPhase(
+            Map<String, Object> cfg,
+            String runId,
+            Path rd,
+            Path ws,
+            Path home,
+            Path journal,
+            Map<String, Object> manifest,
+            String planSource,
+            String promptText,
+            int taskWall,
+            long taskTokens,
+            String task
+    ) throws Exception {
         cfg.put("_manifest", manifest);
         final List<String> rungPhases = phasesFor(task);
         final List<String> wanted = phasesWanted(cfg, rungPhases);
@@ -1828,7 +2115,16 @@ public class RunBench {
         try (var s = Files.list(dir)) { return s.filter(Files::isRegularFile).toList(); } catch (Exception e) { return List.of(); }
     }
 
-    private void handoffStep(final Map<String, Object> cfg, final String runId, final PlanTask t, final Path rd, final Path ws, final Path journal, final Map<String, Object> manifest, Map<String, Object> rec) throws Exception {
+    private void handoffStep(
+            final Map<String, Object> cfg,
+            final String runId,
+            final PlanTask t,
+            final Path rd,
+            final Path ws,
+            final Path journal,
+            final Map<String, Object> manifest,
+            Map<String, Object> rec
+    ) throws Exception {
         final Path hp = ws.resolve("handoff").resolve(t.id + ".md");
         // R18: resume past this handoff if a prior attempt of THIS SAME run already finished it.
         // #249, found live: unlike every other phase, this one had no tagExists check at all - a
@@ -1902,8 +2198,13 @@ public class RunBench {
      *  completed" branch above deliberately skips the sha - see its own comment). A no-op when the
      *  file doesn't exist (the model, despite being asked, wrote nothing - callers still record
      *  handoff_seconds/handoff_rc/the completion tag regardless, same as always). */
-    private void recordHandoffContent(final Path ws, final Map<String, Object> manifest, final Map<String, Object> rec,
-                                       final String taskId, final Path hp) throws Exception {
+    private void recordHandoffContent(
+            final Path ws,
+            final Map<String, Object> manifest,
+            final Map<String, Object> rec,
+            final String taskId,
+            final Path hp
+    ) throws Exception {
         if (!Files.isRegularFile(hp)) return;
         final String txt = Files.readString(hp);
         manifestHandoffs(manifest).add(new String[]{taskId, txt});
@@ -1921,7 +2222,13 @@ public class RunBench {
      *  nothing in its own "Notes left by earlier tasks" section at all. Harness-authored, like
      *  Packs.fallbackStatus() - no LLM call, so it can never fail the same way the wrap-up/rescue
      *  attempts that led here already did. Best-effort: a failure here must never fail the run. */
-    private void fallbackHandoffStep(final Path rd, final Path ws, final Map<String, Object> manifest, final PlanTask t, final Map<String, Object> rec) {
+    private void fallbackHandoffStep(
+            final Path rd,
+            final Path ws,
+            final Map<String, Object> manifest,
+            final PlanTask t,
+            final Map<String, Object> rec
+    ) {
         final Path hp = ws.resolve("handoff").resolve(t.id + ".md");
         if (Files.isRegularFile(hp)) return;   // a successful same-session FinalTurn/rescue write already covered this
         try {
@@ -1975,7 +2282,10 @@ public class RunBench {
      *  rescue_wall_sec/rescue_tokens/rescue_keep_recent_turns are deliberately NOT task-overridable,
      *  same reasoning as effectiveJudgeCfg()'s own judge_wall_sec/judge_tokens exclusion: the
      *  rescue session's own budget is a run/operator-level choice, not exposed on the restart form. */
-    static Map<String, Object> effectiveRescueCfg(final Map<String, Object> cfg, final Map<String, Object> taskOverride) {
+    static Map<String, Object> effectiveRescueCfg(
+            final Map<String, Object> cfg,
+            final Map<String, Object> taskOverride
+    ) {
         final Map<String, Object> runLevel = cfg.get("budget_rescue") instanceof Map<?, ?> r ? (Map<String, Object>) r : Map.of();
         final Map<String, Object> out = new LinkedHashMap<>(runLevel);
         if (taskOverride.get("budget_rescue_enabled") instanceof Boolean b) out.put("enabled", b);
@@ -2024,7 +2334,11 @@ public class RunBench {
      *  compact/reconnect). `rescueCfg` is the task's own EFFECTIVE config (effectiveRescueCfg()'s
      *  result), not the raw run-level map directly, so a restarted task can flip this independent
      *  of the run's own original choice. */
-    static boolean shouldRescue(final Map<String, Object> rescueCfg, final Map<String, Object> rec, final String harness) {
+    static boolean shouldRescue(
+            final Map<String, Object> rescueCfg,
+            final Map<String, Object> rec,
+            final String harness
+    ) {
         return Boolean.TRUE.equals(rescueCfg.get("enabled"))
                 && ((rec.get("rc") instanceof Integer rc && (rc == 3 || rc == 4 || rc == 124))
                         || Boolean.TRUE.equals(rec.get("status_by_harness")))
@@ -2082,7 +2396,11 @@ public class RunBench {
      *  the bounded wall above even on a session that was already deep into repeated compactions. */
     static final int DEFAULT_WALL_TIMEOUT_RESCUE_KEEP_RECENT_TURNS = 2;
 
-    static int rescueKeepRecentTurnsFor(final Map<String, Object> rescueCfg, final boolean rescuingBounded, final int operatorDefault) {
+    static int rescueKeepRecentTurnsFor(
+            final Map<String, Object> rescueCfg,
+            final boolean rescuingBounded,
+            final int operatorDefault
+    ) {
         return rescueCfg.get("keep_recent_turns") instanceof Number krt ? krt.intValue()
                 : rescuingBounded ? DEFAULT_WALL_TIMEOUT_RESCUE_KEEP_RECENT_TURNS : operatorDefault;
     }
@@ -2118,8 +2436,16 @@ public class RunBench {
      *  need, not the scoring formula itself. A successful rescue (`rc()==0`) updates `rec`'s own
      *  "rc"/"verification" in place, so everything the caller does afterward - the phase snapshot,
      *  `logTaskAttempt`, `handoffStep` - sees the POST-rescue state, not the exhausted one. */
-    private void rescueStep(final Map<String, Object> cfg, final String runId, final PlanTask t, final Path rd, final Path ws,
-                             final Path journal, final Map<String, Object> rec, final Map<String, Object> taskOverride) throws Exception {
+    private void rescueStep(
+            final Map<String, Object> cfg,
+            final String runId,
+            final PlanTask t,
+            final Path rd,
+            final Path ws,
+            final Path journal,
+            final Map<String, Object> rec,
+            final Map<String, Object> taskOverride
+    ) throws Exception {
         final Map<String, Object> rescueCfg = effectiveRescueCfg(cfg, taskOverride);
         if (!shouldRescue(rescueCfg, rec, (String) cfg.get("harness"))) return;
         // #413: a harness-synthesized status (the session stalled outright, rc often 0) gets the
@@ -2227,7 +2553,11 @@ public class RunBench {
      *  every task already tagged phase/{id}-handoff gets its handoff/{id}.md content read straight
      *  into the list before the task loop starts, the same re-read handoffStep()'s own resumed-tag
      *  branch already does for the ONE task it happens to be revisiting. */
-    static List<String[]> loadHandoffs(final Path ws, final List<PlanTask> tasks, final Map<String, Object> manifest) {
+    static List<String[]> loadHandoffs(
+            final Path ws,
+            final List<PlanTask> tasks,
+            final Map<String, Object> manifest
+    ) {
         final List<String[]> handoffs = manifestHandoffs(manifest);
         for (final PlanTask t : tasks) {
             if (!RunBenchSupport.tagExists(ws, "phase/" + t.id + "-handoff")) continue;
@@ -2267,7 +2597,12 @@ public class RunBench {
      *  judge/rescue/tool call firing at once): StandardOpenOption.APPEND opens with O_APPEND, and
      *  POSIX guarantees a single write() of this size lands atomically, never interleaved with a
      *  concurrent one. */
-    static void recordLesson(final Map<String, Object> cfg, final Path rd, final String heading, final String body) {
+    static void recordLesson(
+            final Map<String, Object> cfg,
+            final Path rd,
+            final String heading,
+            final String body
+    ) {
         try {
             Files.writeString(rd.resolve("lessons.md"), "## " + heading + "\n" + body.strip() + "\n\n",
                     CREATE, APPEND);
@@ -2284,7 +2619,13 @@ public class RunBench {
      *  course-correction the current task just needed. A future harness feature (tracked
      *  separately) can later mine this file at job-end to promote durable facts into #403's
      *  static, cross-run gotchas list - this method only captures the raw material for that. */
-    static void appendLesson(final Map<String, Object> cfg, final Path rd, final String taskId, final int turn, final String recommendation) {
+    static void appendLesson(
+            final Map<String, Object> cfg,
+            final Path rd,
+            final String taskId,
+            final int turn,
+            final String recommendation
+    ) {
         recordLesson(cfg, rd, taskId + " (turn " + turn + ")", recommendation);
     }
 
@@ -2293,7 +2634,13 @@ public class RunBench {
      *  just which budget ran out and whether the reconnect recovered a working result), but still
      *  worth knowing: several unrelated tasks needing the same KIND of rescue in one run is itself
      *  informative, the same way a cluster of judge interventions would be. */
-    static void appendRescueLesson(final Map<String, Object> cfg, final Path rd, final String taskId, final String reason, final boolean succeeded) {
+    static void appendRescueLesson(
+            final Map<String, Object> cfg,
+            final Path rd,
+            final String taskId,
+            final String reason,
+            final boolean succeeded
+    ) {
         recordLesson(cfg, rd, taskId + " (budget rescue)", "Needed a budget-rescue reconnect because it " + reason + ". Rescue "
                 + (succeeded ? "succeeded - a compacted reconnect recovered a working result."
                              : "did not recover a working result - the task is still short of its acceptance criteria."));
@@ -2405,7 +2752,16 @@ public class RunBench {
     }
 
     /** the agent's parallelisation-plan step; the harness evaluates the schedule and uses it when valid */
-    private Map<String, Object> parallelPlanStep(final Map<String, Object> cfg, final String runId, final Path rd, final Path ws, final Path journal, final Map<String, Object> manifest, final List<PlanTask> tasks, final String stable) throws Exception {
+    private Map<String, Object> parallelPlanStep(
+            final Map<String, Object> cfg,
+            final String runId,
+            final Path rd,
+            final Path ws,
+            final Path journal,
+            final Map<String, Object> manifest,
+            final List<PlanTask> tasks,
+            final String stable
+    ) throws Exception {
         Files.writeString(rd.resolve("packs/PARALLEL_PLAN.md"), Packs.parallelPlanPack(tasks));
         int rc = 0; double seconds = 0;
         // R18: resume past this step if a prior attempt of THIS SAME run already finished it -
@@ -2465,11 +2821,28 @@ public class RunBench {
     /** the parallel wave: worktrees + HOME copies + per-task tagged journals, a bounded pool, the
      *  merge in plan order (conflicts kept and surfaced), the wave verification, ownership
      *  violations, overlaps, and the FIX step when the merge broke something. */
-    private Map<String, Object> runParallelWave(Map<String, Object> cfg, String runId, Path rd, Path ws, Path home, Path journal,
-                                                Map<String, Object> manifest, List<PlanTask> tasks, Map<String, String[]> snapshots,
-                                                List<PlanTask> waveTasks, int parallel, Map<String, List<String>> ownership,
-                                                String promptText, String stable, int taskWall, long taskTokens,
-                                                List<String[]> handoffs, String prevVerified, List<String[]> mergeConflicts, String planSha) throws Exception {
+    private Map<String, Object> runParallelWave(
+            Map<String, Object> cfg,
+            String runId,
+            Path rd,
+            Path ws,
+            Path home,
+            Path journal,
+            Map<String, Object> manifest,
+            List<PlanTask> tasks,
+            Map<String, String[]> snapshots,
+            List<PlanTask> waveTasks,
+            int parallel,
+            Map<String, List<String>> ownership,
+            String promptText,
+            String stable,
+            int taskWall,
+            long taskTokens,
+            List<String[]> handoffs,
+            String prevVerified,
+            List<String[]> mergeConflicts,
+            String planSha
+    ) throws Exception {
         final String pre = manifestSnap(manifest, "p1", planSha);
         final List<String> waveIds = waveTasks.stream()
                 .map(t -> t.id)
@@ -2787,7 +3160,10 @@ public class RunBench {
         }
     }
 
-    static Map<String, Object> sessionRecord(final ReferenceAgent.SessionResult r, final String id) {
+    static Map<String, Object> sessionRecord(
+            final ReferenceAgent.SessionResult r,
+            final String id
+    ) {
         final Map<String, Object> rec = new LinkedHashMap<>();
         rec.put("id", id);
         rec.put("rc", r.rc());

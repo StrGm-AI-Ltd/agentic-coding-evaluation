@@ -33,14 +33,27 @@ final class TaskTranscriptLoop implements Runnable {
 
     private volatile boolean connectionLost;
 
-    TaskTranscriptLoop(final ServiceClient client, final String jobId, final String taskId, final Supplier<Boolean> stopped,
-            final Consumer<SseEvent> onEvent, final Runnable onConnectionLost) {
+    TaskTranscriptLoop(
+            final ServiceClient client,
+            final String jobId,
+            final String taskId,
+            final Supplier<Boolean> stopped,
+            final Consumer<SseEvent> onEvent,
+            final Runnable onConnectionLost
+    ) {
         this(client, jobId, taskId, stopped, onEvent, onConnectionLost, 2000);
     }
 
     /** Package-private for tests: a short backoff keeps the retry cases fast. */
-    TaskTranscriptLoop(final ServiceClient client, final String jobId, final String taskId, final Supplier<Boolean> stopped,
-            final Consumer<SseEvent> onEvent, final Runnable onConnectionLost, final long backoffMs) {
+    TaskTranscriptLoop(
+            final ServiceClient client,
+            final String jobId,
+            final String taskId,
+            final Supplier<Boolean> stopped,
+            final Consumer<SseEvent> onEvent,
+            final Runnable onConnectionLost,
+            final long backoffMs
+    ) {
         this.client = client;
         this.jobId = jobId;
         this.taskId = taskId;

@@ -152,8 +152,12 @@ public final class ExperimentParams {
         }
     }
 
-    private static void putIfPresent(final Map<String, Object> params, final Map<String, Object> raw,
-            final String key, final Class<?> type) {
+    private static void putIfPresent(
+            final Map<String, Object> params,
+            final Map<String, Object> raw,
+            final String key,
+            final Class<?> type
+    ) {
         final var value = raw.get(key);
         if (value == null || blank(value)) {
             return;

@@ -10,21 +10,72 @@ import static java.lang.Integer.parseInt;
 /** Port of service/queue.py's RunSpec: the flags a queued run may carry, in argv order, with the
  *  same validation (known rung, positive budgets, bounded patterns). argv() rebuilds the CLI
  *  record stored on the job. */
-public record RunSpec(String task, String model, String harness, String mode, String planSource, String phases, Integer taskWall, Integer taskTokens,
-                      Integer implWall, Integer implTokens, Integer planWall, Integer planTokens, Integer wallBudget, String parallel, String parallelPlan, Double parallelWeight,
-                      boolean systemRules, boolean selfReview,
-                      boolean trajectoryReview, String reviewerModel, boolean handoffNotes,
-                      boolean noContextProbe, boolean contextProbeFresh,
-                      Integer contextWindow, Integer firstTokenTimeout, Integer compactionTrigger, String compactionStrategies, Integer reviewWallSec,
-                      boolean reviewBlind, String trajectoryReviewerModel, Double reviewWeight, Double trajectoryWeight,
-                      String trajectoryUse, String javaHome, String runId,
-                      Double temperature, Double topP, Integer topK, Double repetitionPenalty, Integer maxTokens, Double maxOutputFraction, String reasoningEffort,
-                      Integer parallelPlanWall, Integer handoffWall, Integer wrapupWall, Integer maxTurns, Integer reviewTokens,
-                      Integer fixWall, Integer fixTokens, Integer parallelPlanTokens, Integer handoffTokens, Integer wrapupTokens,
-                      Double efficiencyWeight,
-                      boolean judgeEnabled, Integer judgeEveryNTurns, String judgeModel, Integer judgeWallSec, Integer judgeTokens,
-                      boolean budgetRescueEnabled, Integer rescueWallSec, Integer rescueTokens, Integer rescueKeepRecentTurns,
-                      String taskGranularity, boolean lessonRecordingEnabled) {
+public record RunSpec(
+        String task,
+        String model,
+        String harness,
+        String mode,
+        String planSource,
+        String phases,
+        Integer taskWall,
+        Integer taskTokens,
+        Integer implWall,
+        Integer implTokens,
+        Integer planWall,
+        Integer planTokens,
+        Integer wallBudget,
+        String parallel,
+        String parallelPlan,
+        Double parallelWeight,
+        boolean systemRules,
+        boolean selfReview,
+        boolean trajectoryReview,
+        String reviewerModel,
+        boolean handoffNotes,
+        boolean noContextProbe,
+        boolean contextProbeFresh,
+        Integer contextWindow,
+        Integer firstTokenTimeout,
+        Integer compactionTrigger,
+        String compactionStrategies,
+        Integer reviewWallSec,
+        boolean reviewBlind,
+        String trajectoryReviewerModel,
+        Double reviewWeight,
+        Double trajectoryWeight,
+        String trajectoryUse,
+        String javaHome,
+        String runId,
+        Double temperature,
+        Double topP,
+        Integer topK,
+        Double repetitionPenalty,
+        Integer maxTokens,
+        Double maxOutputFraction,
+        String reasoningEffort,
+        Integer parallelPlanWall,
+        Integer handoffWall,
+        Integer wrapupWall,
+        Integer maxTurns,
+        Integer reviewTokens,
+        Integer fixWall,
+        Integer fixTokens,
+        Integer parallelPlanTokens,
+        Integer handoffTokens,
+        Integer wrapupTokens,
+        Double efficiencyWeight,
+        boolean judgeEnabled,
+        Integer judgeEveryNTurns,
+        String judgeModel,
+        Integer judgeWallSec,
+        Integer judgeTokens,
+        boolean budgetRescueEnabled,
+        Integer rescueWallSec,
+        Integer rescueTokens,
+        Integer rescueKeepRecentTurns,
+        String taskGranularity,
+        boolean lessonRecordingEnabled
+) {
 
     public static final String RUN_ID = "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$";
     public static final List<String> REASONING_EFFORTS = List.of("none", "low", "medium", "high");
@@ -359,7 +410,11 @@ public record RunSpec(String task, String model, String harness, String mode, St
         final Object o = spec.get(key);
         return o == null ? null : String.valueOf(o);
     }
-    private static boolean bool(final Map<String, Object> spec, final String key, final boolean dflt) {
+    private static boolean bool(
+            final Map<String, Object> spec,
+            final String key,
+            final boolean dflt
+    ) {
         return Boolean.parseBoolean(String.valueOf(spec.getOrDefault(key, dflt)));
     }
     private static Integer intOf(final Map<String, Object> spec, final String key) {

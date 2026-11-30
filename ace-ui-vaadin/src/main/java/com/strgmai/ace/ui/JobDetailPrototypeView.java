@@ -346,7 +346,10 @@ public class JobDetailPrototypeView extends VerticalLayout implements BeforeEnte
      *  child Div to its own width by default, so a Grid's own wide intrinsic content width (Sessions
      *  has 9 columns) pushes an unconstrained wrapper out to it instead of the other way around -
      *  found live via getBoundingClientRect() at ~1997px wide against the page's own ~1122px. */
-    private static Div liveTile(final String label, final com.vaadin.flow.component.Component... content) {
+    private static Div liveTile(
+            final String label,
+            final com.vaadin.flow.component.Component... content
+    ) {
         final var title = new Span(label);
         title.getStyle().set("font-size", "0.8em").set("text-transform", "uppercase").set("letter-spacing", "0.03em");
         final var tile = new Div();
@@ -390,8 +393,11 @@ public class JobDetailPrototypeView extends VerticalLayout implements BeforeEnte
      *  Rebuilt wholesale every poll cycle (unlike the Plan grid, which updates its items in place) -
      *  these tiles have no interactive/focusable state worth preserving between polls, so the
      *  simpler full-rebuild costs nothing a reader would notice. */
-    private FlexibleGridLayout statTileGrid(final Api.Job job, final List<Api.PlanTask> tasks,
-            final Map<String, Api.TaskAttempt> lastAttempt) {
+    private FlexibleGridLayout statTileGrid(
+            final Api.Job job,
+            final List<Api.PlanTask> tasks,
+            final Map<String, Api.TaskAttempt> lastAttempt
+    ) {
         final var realTasks = tasks.stream()
                 .filter(t -> !t.stage())
                 .toList();
@@ -481,7 +487,10 @@ public class JobDetailPrototypeView extends VerticalLayout implements BeforeEnte
      *  JobDetailView's own taskStatus() (same implemented()-rooted unreliability, via a different
      *  branch). Works for a still-running task too: a task with no attempt yet reads "–", the same
      *  as before any task had ever been reached. */
-    private static String statusOf(final Api.PlanTask task, final Map<String, Api.TaskAttempt> lastAttempt) {
+    private static String statusOf(
+            final Api.PlanTask task,
+            final Map<String, Api.TaskAttempt> lastAttempt
+    ) {
         if (task.stage()) return "–";
         final var a = lastAttempt.get(task.id());
         if (a == null) return "–";

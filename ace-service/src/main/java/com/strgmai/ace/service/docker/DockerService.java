@@ -82,7 +82,12 @@ public final class DockerService {
     /** one subprocess run with BOTH streams drained concurrently (read-after-waitFor deadlocks
      *  on >64KB: the pipe fills, the child blocks on write, waitFor never returns) */
     public record Proc(int rc, String out, String err) {}
-    public static Proc proc(final int timeoutSec, final Path cwd, final Map<String, String> env, final String... cmd) {
+    public static Proc proc(
+            final int timeoutSec,
+            final Path cwd,
+            final Map<String, String> env,
+            final String... cmd
+    ) {
         Process p = null;
         Thread t1 = null, t2 = null;
         try {

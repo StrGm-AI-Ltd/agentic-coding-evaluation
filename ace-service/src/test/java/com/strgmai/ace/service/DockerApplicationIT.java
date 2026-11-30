@@ -328,7 +328,10 @@ class DockerApplicationIT {
         assertJobReachesRunningWithoutFailing(jobId, "orch");
     }
 
-    private void assertJobReachesRunningWithoutFailing(final String jobId, final String arm) throws Exception {
+    private void assertJobReachesRunningWithoutFailing(
+            final String jobId,
+            final String arm
+    ) throws Exception {
         final var deadline = now().plusSeconds(90);
         String lastStatus = "queued";
         boolean sawRunning = false;

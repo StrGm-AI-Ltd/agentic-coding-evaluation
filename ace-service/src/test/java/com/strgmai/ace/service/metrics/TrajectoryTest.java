@@ -14,13 +14,23 @@ import static org.junit.jupiter.api.Assertions.*;
  *  and the objective index's penalties (and what it deliberately does NOT penalise). */
 class TrajectoryTest {
 
-    private static Trajectory.Turn fileTurn(final int seq, final String tool, final double promptTokens) {
+    private static Trajectory.Turn fileTurn(
+            final int seq,
+            final String tool,
+            final double promptTokens
+    ) {
         return new Trajectory.Turn(seq, "2026-09-16T10:00:%02d.000Z".formatted(seq % 60), 200, 15.0, null, false, false, false,
                 null, (int) promptTokens, 10, null, 5.0, 0.5, "tool_calls", 0, 0,
                 List.of(new Trajectory.ToolCall(tool, "{\"path\":\"src/A.java\"}")), false);
     }
 
-    private static Trajectory.Turn turn(final int seq, final String cmd, final Double promptTokens, final Double genTps, final Object status) {
+    private static Trajectory.Turn turn(
+            final int seq,
+            final String cmd,
+            final Double promptTokens,
+            final Double genTps,
+            final Object status
+    ) {
         return new Trajectory.Turn(seq, "2026-09-16T10:00:%02d.000Z".formatted(seq % 60), status, genTps, null, false, false, false,
                 null, promptTokens == null ? null : promptTokens.intValue(), 10, null, 5.0, 0.5, "tool_calls", 0, 0,
                 List.of(new Trajectory.ToolCall("bash", "{\"command\":\"" + cmd + "\"}")), false);
@@ -167,7 +177,12 @@ class TrajectoryTest {
                 "request", Map.of("messages", List.of(Map.of("role", "tool", "content", result))));
     }
 
-    private static void writeSession(final Path sessionsDir, final String fileName, final String label, final String... toolResultLines) throws Exception {
+    private static void writeSession(
+            final Path sessionsDir,
+            final String fileName,
+            final String label,
+            final String... toolResultLines
+    ) throws Exception {
         Files.createDirectories(sessionsDir);
         final var all = new java.util.ArrayList<String>();
         all.add("{\"label\":\"" + label + "\"}");
@@ -185,7 +200,9 @@ class TrajectoryTest {
      *  messages, never in the proxy journal turnsFromProxy()/analyze() work from - this reads
      *  straight from every session file under sessionsDir instead, pooling counts run-wide. */
     @Test
-    void toolFailuresByCategoryCountsAcrossEverySessionFileInTheRun(@TempDir final Path runDir) throws Exception {
+    void toolFailuresByCategoryCountsAcrossEverySessionFileInTheRun(
+            @TempDir final Path runDir
+    ) throws Exception {
         final var sessions = runDir.resolve("sessions");
         writeSession(sessions, "a.jsonl", "T1",
                 toolResult("NOT_FOUND"), toolResult(null), toolResult("NOT_FOUND"), toolResult("COMMAND_FAILED"));
@@ -204,7 +221,9 @@ class TrajectoryTest {
     }
 
     @Test
-    void toolFailuresByCategoryOlderSessionsWithNoFailureCategoryFieldAtAllAreNotCounted(@TempDir final Path runDir) throws Exception {
+    void toolFailuresByCategoryOlderSessionsWithNoFailureCategoryFieldAtAllAreNotCounted(
+            @TempDir final Path runDir
+    ) throws Exception {
         final var sessions = runDir.resolve("sessions");
         // a pre-#327 session: isError:true but no failureCategory key at all
         writeSession(sessions, "old.jsonl", "T1",

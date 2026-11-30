@@ -37,7 +37,11 @@ public class RunOracle {
     }
     public static final String BUILD_IMAGE = BuildChecks.DEFAULT_IMAGE;
 
-    public Map<String, Object> score(final Path ws, final String task, final String systemBaseUrl) throws Exception {
+    public Map<String, Object> score(
+            final Path ws,
+            final String task,
+            final String systemBaseUrl
+    ) throws Exception {
         return score(ws, task, systemBaseUrl, null);
     }
 
@@ -58,7 +62,12 @@ public class RunOracle {
 
     /** full form: the runner's manifest carries the per-phase snapshot SHAs P3 diffs (05_phases.py) */
     @SuppressWarnings("unchecked")
-    public Map<String, Object> score(final Path ws, final String task, final String systemBaseUrl, final Map<String, Object> manifest) throws Exception {
+    public Map<String, Object> score(
+            final Path ws,
+            final String task,
+            final String systemBaseUrl,
+            final Map<String, Object> manifest
+    ) throws Exception {
         final var ladderStream = getClass().getResourceAsStream("/tasks/ladder.json");
         if (ladderStream == null) throw new IllegalStateException("ladder.json resource not found on classpath");
         final JsonNode ladder = json.readTree(ladderStream);
@@ -142,7 +151,12 @@ public class RunOracle {
         return rep;
     }
 
-    private void runOffline(final CheckId id, final Path ws, final Map<String, Object> manifest, final Map<CheckId, CheckResult> got) {
+    private void runOffline(
+            final CheckId id,
+            final Path ws,
+            final Map<String, Object> manifest,
+            final Map<CheckId, CheckResult> got
+    ) {
         switch (id) {
             case S1, S2, S3, S4, S5, S6, S7, S8, S9 -> StructureChecks.run(ws).forEach(r -> got.put(r.id(), r));
             case M1, M2, M3, M4 -> MoneySafetyChecks.run(ws).forEach(r -> got.put(r.id(), r));

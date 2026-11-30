@@ -11,7 +11,11 @@ import static java.lang.Math.min;
 public final class Validity {
     private Validity() {}
 
-    public static Map<String, Object> validity(final Map<String, Object> manifest, final Map<String, Object> facts, final double maxErrorRate) {
+    public static Map<String, Object> validity(
+            final Map<String, Object> manifest,
+            final Map<String, Object> facts,
+            final double maxErrorRate
+    ) {
         final List<String> reasons = new ArrayList<>();
         final boolean orch = "orchestrated".equals(manifest.get("mode"));
         for (Map<String, Object> ph : phases(manifest, "phases")) {
@@ -52,7 +56,10 @@ public final class Validity {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> phases(final Map<String, Object> manifest, final String key) {
+    private static List<Map<String, Object>> phases(
+            final Map<String, Object> manifest,
+            final String key
+    ) {
         return manifest.get(key) instanceof List<?> l ? (List<Map<String, Object>>) l : List.of();
     }
 }

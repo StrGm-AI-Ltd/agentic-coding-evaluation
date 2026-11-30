@@ -72,7 +72,12 @@ public class PiAgent {
      *  not cosmetic: without it pi prompts interactively for project trust and hangs in this
      *  non-interactive harness. A no-op (pi will fail on its own, clearly, the first time it's
      *  actually invoked) when the real models.json has no matching provider to seed from at all. */
-    public void seedHome(final Path home, final String model, final int usableContext, final int maxOutputTokens) throws IOException {
+    public void seedHome(
+            final Path home,
+            final String model,
+            final int usableContext,
+            final int maxOutputTokens
+    ) throws IOException {
         final String key = backend.providerKey();
         final Path piAgentDir = home.resolve(".pi/agent");
         Files.createDirectories(piAgentDir);
@@ -101,7 +106,12 @@ public class PiAgent {
      *  only list a different model - pi's own model validation is catalog-based (its --help
      *  describes --model as a "pattern" matched against models.json), so a run using a model the
      *  user's own ~/.pi/agent/models.json doesn't happen to list must not silently fail here. */
-    private static void pinModelEntry(final ObjectNode omlx, final String model, final int usableContext, final int maxOutputTokens) {
+    private static void pinModelEntry(
+            final ObjectNode omlx,
+            final String model,
+            final int usableContext,
+            final int maxOutputTokens
+    ) {
         final String bareModel = model.contains("/") ? model.substring(model.indexOf('/') + 1) : model;
         ObjectNode entry = null;
         if (omlx.get("models") instanceof com.fasterxml.jackson.databind.node.ArrayNode models) {
@@ -136,9 +146,15 @@ public class PiAgent {
 
     /** The `pi -p ...` command line - matches the original Python harness's exact flag shape.
      *  Package-private: directly unit-tested without spawning anything. */
-    static List<String> buildCommand(final String instruction, final String model, final Path sessionDir,
-                                      final String sessionId, final boolean continueSession, final String name,
-                                      final String appendSystem) {
+    static List<String> buildCommand(
+            final String instruction,
+            final String model,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String name,
+            final String appendSystem
+    ) {
         final List<String> cmd = new ArrayList<>(List.of("pi", "-p", instruction, "--model", model,
                 "--session-dir", sessionDir.toString(), "--no-context-files"));
         if (continueSession) cmd.addAll(List.of("--session", sessionId));
@@ -154,11 +170,24 @@ public class PiAgent {
      *  swap at each call site. firstTokenTimeoutMs/compactionTrigger/maxTurns are accepted for
      *  interchangeability but ignored - confirmed via `pi -p --help` that no equivalent flag exists
      *  in the installed version; these are ReferenceAgent-only in-process loop controls. */
-    public ReferenceAgent.SessionResult run(final String name, final String instruction, final long wallSec, final Long tokenBudget,
-                                            final Path sessionDir, final String sessionId, final boolean continueSession,
-                                            final String appendSystem, final String cwd, final String proxyBase, final Consumer<String> abortProxy,
-                                            final long firstTokenTimeoutMs, final int compactionTrigger, final int maxTurns, final String model,
-                                            final Map<String, String> extraEnv) throws Exception {
+    public ReferenceAgent.SessionResult run(
+            final String name,
+            final String instruction,
+            final long wallSec,
+            final Long tokenBudget,
+            final Path sessionDir,
+            final String sessionId,
+            final boolean continueSession,
+            final String appendSystem,
+            final String cwd,
+            final String proxyBase,
+            final Consumer<String> abortProxy,
+            final long firstTokenTimeoutMs,
+            final int compactionTrigger,
+            final int maxTurns,
+            final String model,
+            final Map<String, String> extraEnv
+    ) throws Exception {
         final Instant start = now();
         final String home = extraEnv == null ? null : extraEnv.get("HOME");   // scrubbedEnv() always sets HOME; null only in a bare unit-test context
         if (home != null) patchBaseUrl(Path.of(home), proxyBase);

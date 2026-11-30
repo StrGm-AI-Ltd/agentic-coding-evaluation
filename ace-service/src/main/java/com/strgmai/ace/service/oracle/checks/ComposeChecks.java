@@ -99,7 +99,11 @@ public final class ComposeChecks {
                 .anyMatch(h -> svc.toLowerCase().contains(h));
     }
 
-    record Classified(List<Map<String, Object>> svc, List<Map<String, Object>> healthy, List<Map<String, Object>> bad) {}
+    record Classified(
+            List<Map<String, Object>> svc,
+            List<Map<String, Object>> healthy,
+            List<Map<String, Object>> bad
+    ) {}
 
     static Classified classify(List<Map<String, Object>> rows) {
         final List<Map<String, Object>> svc = rows.stream()
@@ -182,13 +186,24 @@ public final class ComposeChecks {
     }
 
     /** runs C1/C2 and the wanted F* checks while the agent's stack is up; the stack is always torn down */
-    public static List<CheckResult> run(Path wsOrig, int buildTimeout, int healthTimeout,
-                                        java.util.function.Predicate<CheckId> wanted, String base) throws Exception {
+    public static List<CheckResult> run(
+            Path wsOrig,
+            int buildTimeout,
+            int healthTimeout,
+            java.util.function.Predicate<CheckId> wanted,
+            String base
+    ) throws Exception {
         return run(wsOrig, buildTimeout, healthTimeout, wanted, base, wsOrig);
     }
 
-    public static List<CheckResult> run(Path wsOrig, int buildTimeout, int healthTimeout,
-                                        java.util.function.Predicate<CheckId> wanted, String base, Path wsForSpec) throws Exception {
+    public static List<CheckResult> run(
+            Path wsOrig,
+            int buildTimeout,
+            int healthTimeout,
+            java.util.function.Predicate<CheckId> wanted,
+            String base,
+            Path wsForSpec
+    ) throws Exception {
         final List<CheckResult> out = new ArrayList<>();
         Set<CheckId> emitted = new LinkedHashSet<>();   // ids already emitted are never overwritten by a late crash
         final Path cfOrig = StructureChecks.findCompose(wsOrig);
@@ -330,7 +345,13 @@ public final class ComposeChecks {
         }
     }
 
-    static void rest(final List<CheckResult> out, final Set<CheckId> emitted, final java.util.function.Predicate<CheckId> wanted, final CheckStatus status, final String detail) {
+    static void rest(
+            final List<CheckResult> out,
+            final Set<CheckId> emitted,
+            final java.util.function.Predicate<CheckId> wanted,
+            final CheckStatus status,
+            final String detail
+    ) {
         for (CheckId c : IDS) if (wanted.test(c) && emitted.add(c)) out.add(new CheckResult(c, status, detail));
     }
 

@@ -31,7 +31,11 @@ public final class VerifyTask {
     // compiled ONCE: firstError runs this per output line, and Pattern.compile per line re-parses the regex every time
     private static final Pattern ERROR_PATTERN = Pattern.compile("error:|FAILED|What went wrong|cannot find symbol|requires JVM");
 
-    public static Map<String, Object> verify(final Path ws, final Map<String, Object> cfg, final Path logPath) {
+    public static Map<String, Object> verify(
+            final Path ws,
+            final Map<String, Object> cfg,
+            final Path logPath
+    ) {
         final List<Path> roots = StructureChecks.gradleRoots(ws);
         if (roots.isEmpty()) return Map.of("ran", false, "reason", "no gradle project");
         final int timeoutSec = cfg.get("verify_timeout_sec") instanceof Number n ? n.intValue() : 600;

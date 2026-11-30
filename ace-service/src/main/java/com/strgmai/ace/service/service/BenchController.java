@@ -69,11 +69,24 @@ public class BenchController {
     private final LocalModelBackend backend;
     private final ContextProbe contextProbe;
 
-    public BenchController(DSLContext dsl, JobQueue queue, ImporterService importer, ExperimentsService experiments,
-                           StatsService stats, WorkerService worker, BenchProperties props, Preflight preflight,
-                           TreatmentPin pin, Intervene intervene, TaskMatcher taskMatcher, PauseAfterTask pauseAfterTask,
-                           com.strgmai.ace.service.agent.ProviderStore providerStore, LocalModelBackend backend,
-                           ContextProbe contextProbe, OperationsProperties operations) {
+    public BenchController(
+            DSLContext dsl,
+            JobQueue queue,
+            ImporterService importer,
+            ExperimentsService experiments,
+            StatsService stats,
+            WorkerService worker,
+            BenchProperties props,
+            Preflight preflight,
+            TreatmentPin pin,
+            Intervene intervene,
+            TaskMatcher taskMatcher,
+            PauseAfterTask pauseAfterTask,
+            com.strgmai.ace.service.agent.ProviderStore providerStore,
+            LocalModelBackend backend,
+            ContextProbe contextProbe,
+            OperationsProperties operations
+    ) {
         this.dsl = dsl; this.queue = queue; this.importer = importer; this.experiments = experiments;
         this.stats = stats; this.worker = worker; this.props = props; this.preflight = preflight; this.pin = pin;
         this.intervene = intervene; this.taskMatcher = taskMatcher; this.pauseAfterTask = pauseAfterTask;
@@ -146,10 +159,13 @@ public class BenchController {
     }
 
     @GetMapping("/api/runs")
-    public List<Map<String, Object>> runs(@RequestParam(required = false) String task, @RequestParam(required = false) String model,
-                                          @RequestParam(required = false) String mode,
-                                          @RequestParam(required = false, defaultValue = "") String valid,
-                                          @RequestParam(required = false, defaultValue = "") String poolable) {
+    public List<Map<String, Object>> runs(
+            @RequestParam(required = false) String task,
+            @RequestParam(required = false) String model,
+            @RequestParam(required = false) String mode,
+            @RequestParam(required = false, defaultValue = "") String valid,
+            @RequestParam(required = false, defaultValue = "") String poolable
+    ) {
         final List<org.jooq.Condition> where = new ArrayList<>();
         if (task != null && !task.isBlank()) where.add(RUNS.TASK.eq(task));
         if (model != null && !model.isBlank()) where.add(RUNS.MODEL.eq(model));
@@ -433,7 +449,9 @@ public class BenchController {
     /** #337: task_attempts.jsonl grouped by task_id, read once per plan() call rather than once per
      *  task (same file taskAttempts() below reads per-task, on demand) - empty map on any read
      *  failure, same as every other best-effort fallback in this method. */
-    private Map<String, List<Map<String, Object>>> taskAttemptsByTaskId(final Map<String, Object> job) {
+    private Map<String, List<Map<String, Object>>> taskAttemptsByTaskId(
+            final Map<String, Object> job
+    ) {
         try {
             final var base = Path.of(props.resultsDir(), String.valueOf(job.get("run_id"))).toRealPath();
             final Path file = base.resolve("task_attempts.jsonl");
@@ -504,8 +522,11 @@ public class BenchController {
      *  tag still points at it) - the tag is never deleted by this flow and isn't surfaced in the
      *  UI, but a plain `git tag -l 'backup/*'` in the workspace finds it. */
     @PostMapping("/api/jobs/{id}/tasks/{taskId}/restart")
-    public Map<String, Object> restartTask(@PathVariable UUID id, @PathVariable String taskId,
-                                           @RequestBody(required = false) Map<String, Object> body) throws Exception {
+    public Map<String, Object> restartTask(
+            @PathVariable UUID id,
+            @PathVariable String taskId,
+            @RequestBody(required = false) Map<String, Object> body
+    ) throws Exception {
         final Map<String, Object> job = queue.get(id);
         return doRestart(id, job, taskId, "phase/" + taskId, () -> {
             try {
@@ -528,8 +549,11 @@ public class BenchController {
      *  conservative on purpose, matching the task cascade's own "anything downstream is
      *  invalidated" precedent rather than trying to partially invalidate. */
     @PostMapping("/api/jobs/{id}/sessions/{name}/restart")
-    public Map<String, Object> restartSession(@PathVariable UUID id, @PathVariable String name,
-                                              @RequestBody(required = false) Map<String, Object> body) throws Exception {
+    public Map<String, Object> restartSession(
+            @PathVariable UUID id,
+            @PathVariable String name,
+            @RequestBody(required = false) Map<String, Object> body
+    ) throws Exception {
         if (!PHASE_TAGS.containsKey(name))
             throw new IllegalArgumentException("not a restartable phase session: " + name + "; allowed: " + PHASE_TAGS.keySet());
         final Map<String, Object> job = queue.get(id);
@@ -546,9 +570,14 @@ public class BenchController {
         }, body);
     }
 
-    private Map<String, Object> doRestart(final UUID id, final Map<String, Object> job, final String overrideKey,
-                                          final String ownTag, final java.util.function.Supplier<List<String>> tagsToDeleteSupplier,
-                                          final Map<String, Object> body) throws Exception {
+    private Map<String, Object> doRestart(
+            final UUID id,
+            final Map<String, Object> job,
+            final String overrideKey,
+            final String ownTag,
+            final java.util.function.Supplier<List<String>> tagsToDeleteSupplier,
+            final Map<String, Object> body
+    ) throws Exception {
         if (!"paused".equals(job.get("status")))
             throw new IllegalStateException("job " + id + " is " + job.get("status") + "; only a paused job can be restarted");
         final Path ws = Path.of(props.workspaceRoot(), String.valueOf(job.get("run_id")), "workspace");
@@ -624,8 +653,11 @@ public class BenchController {
      *  so a write made while the job is actively running would not take effect until the NEXT
      *  invocation anyway - requiring "paused" avoids an operator believing it applied immediately. */
     @PostMapping("/api/jobs/{id}/tasks/{taskId}/override")
-    public Map<String, Object> setPendingTaskOverride(@PathVariable UUID id, @PathVariable String taskId,
-                                                       @RequestBody(required = false) Map<String, Object> body) throws Exception {
+    public Map<String, Object> setPendingTaskOverride(
+            @PathVariable UUID id,
+            @PathVariable String taskId,
+            @RequestBody(required = false) Map<String, Object> body
+    ) throws Exception {
         final Map<String, Object> job = queue.get(id);
         if (!"paused".equals(job.get("status")))
             throw new IllegalStateException("job " + id + " is " + job.get("status") + "; only a paused job can have a pending task override set");
@@ -648,7 +680,10 @@ public class BenchController {
      *  see RunBench.logTaskAttempt()), newest first - the params used and the outcome, so deciding
      *  what to adjust before a restart doesn't need manual interactions.jsonl archaeology. */
     @GetMapping("/api/jobs/{id}/tasks/{taskId}/attempts")
-    public List<Map<String, Object>> taskAttempts(@PathVariable UUID id, @PathVariable String taskId) {
+    public List<Map<String, Object>> taskAttempts(
+            @PathVariable UUID id,
+            @PathVariable String taskId
+    ) {
         final Map<String, Object> job = queue.get(id);
         return taskAttemptsForRun(String.valueOf(job.get("run_id")), taskId);
     }
@@ -660,7 +695,10 @@ public class BenchController {
      *  dialog so a finished (or externally-imported/rescanned) run gets the exact same
      *  prompt/diff/history/judge/stats detail the live job page already has - #472's own ask. */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/attempts")
-    public List<Map<String, Object>> taskAttemptsForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public List<Map<String, Object>> taskAttemptsForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         try {
             final var base = Path.of(props.resultsDir(), runId).toRealPath();
             final List<Map<String, Object>> all = new ArrayList<>(readTaskAttempts(base, taskId));
@@ -673,7 +711,10 @@ public class BenchController {
      *  the shared read taskAttempts() above (newest-first, for the History tab) and taskStats()
      *  below (matched up against sessionCounts()'s own per-attempt breakdown, for the Stats tab)
      *  both build on. Empty on any read failure, same as every other best-effort fallback here. */
-    private List<Map<String, Object>> readTaskAttempts(final Path base, final String taskId) throws Exception {
+    private List<Map<String, Object>> readTaskAttempts(
+            final Path base,
+            final String taskId
+    ) throws Exception {
         final Path file = base.resolve("task_attempts.jsonl");
         if (!Files.isRegularFile(file) || !isContainedEvenViaSymlinks(base, file)) return List.of();
         final var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -719,9 +760,19 @@ public class BenchController {
      *  slightly different conventions (the turn immediately AFTER vs. the turn immediately BEFORE
      *  each compaction), and compactionsBeforeTurn already powers an existing, working chart this
      *  change has no reason to touch. */
-    record AttemptCounts(String sessionId, String sessionUuid, String startedIso, String endedIso, int turns, int compactions,
-                          int toolErrorsTotal, Map<String, Object> toolCalls, double wallSec, List<Integer> compactionsBeforeTurn,
-                          List<AgentSession.CompactionEvent> compactionEvents) {
+    record AttemptCounts(
+            String sessionId,
+            String sessionUuid,
+            String startedIso,
+            String endedIso,
+            int turns,
+            int compactions,
+            int toolErrorsTotal,
+            Map<String, Object> toolCalls,
+            double wallSec,
+            List<Integer> compactionsBeforeTurn,
+            List<AgentSession.CompactionEvent> compactionEvents
+    ) {
     }
 
     /** aggregate (summed across every attempt - a false-start-then-real-redo pair counts as the
@@ -730,8 +781,15 @@ public class BenchController {
      *  breakdown - #355-followup-2: a task restarted partway through (an operator pause landing at
      *  an unlucky moment, a budget-exhausted redo) leaves MULTIPLE session files sharing its label,
      *  and collapsing them into one number hides that history from the Stats tab entirely. */
-    record SessionCounts(boolean found, int turns, int compactions, int toolErrorsTotal, Map<String, Object> toolCalls,
-                          double wallSec, List<AttemptCounts> attempts) {
+    record SessionCounts(
+            boolean found,
+            int turns,
+            int compactions,
+            int toolErrorsTotal,
+            Map<String, Object> toolCalls,
+            double wallSec,
+            List<AttemptCounts> attempts
+    ) {
         static final SessionCounts NOT_FOUND = new SessionCounts(false, 0, 0, 0, Map.of(), 0.0, List.of());
     }
 
@@ -795,7 +853,10 @@ public class BenchController {
      *  per-attempt unit sessionCounts() sums over and the Stats tab's per-attempt sections are
      *  built from directly. null on a missing/unreadable file; best-effort per line otherwise -
      *  one bad line must not sink the whole attempt's count. */
-    private AttemptCounts scanAttempt(final com.fasterxml.jackson.databind.ObjectMapper mapper, final Path f) {
+    private AttemptCounts scanAttempt(
+            final com.fasterxml.jackson.databind.ObjectMapper mapper,
+            final Path f
+    ) {
         final List<String> lines;
         try { lines = Files.readAllLines(f); } catch (final Exception e) { return null; }
         int turns = 0, compactions = 0, toolErrorsTotal = 0;
@@ -855,7 +916,11 @@ public class BenchController {
      *  exact match (microseconds, logTaskAttempt's own write) wins before the merely-close one
      *  (minutes) is even considered. A session attempt with no match within 5 minutes just
      *  carries no params - correctly reflecting that the harness never got to record it. */
-    private List<Map<String, Object>> attemptSections(final Path base, final String taskId, final List<AttemptCounts> attempts) throws Exception {
+    private List<Map<String, Object>> attemptSections(
+            final Path base,
+            final String taskId,
+            final List<AttemptCounts> attempts
+    ) throws Exception {
         // #355-followup-4/6: the operator asked for a chart per attempt that actually made a
         // request, not one combined chart for the whole task - see requestSpeedsPerAttempt()'s
         // own javadoc for why session id alone can't do this split (found live on T11: every
@@ -967,7 +1032,10 @@ public class BenchController {
      *  X-Ace-Session-Id) skips full parsing for every line that cannot possibly be this task's
      *  before paying for even the streaming parse. One pass over the file buckets every matching
      *  line by its own session_id, so a multi-attempt task costs one scan, not one per attempt. */
-    private Map<String, List<Map<String, Object>>> requestSpeedsBySession(final Path base, final Set<String> sessionIds) {
+    private Map<String, List<Map<String, Object>>> requestSpeedsBySession(
+            final Path base,
+            final Set<String> sessionIds
+    ) {
         // never Map.of(): an attempt with no session id at all (sessionUuid() null - an older
         // session file predating the "type":"session" header field) still gets looked up via
         // getOrDefault(null, ...) below, and Map.of()'s immutable maps throw NPE on ANY null-key
@@ -1024,7 +1092,10 @@ public class BenchController {
      *  interactions.jsonl line has one) still passes through unfiltered: there is no timestamp to
      *  test, and - in the single-sharer case - no second candidate to confuse it with either. */
 
-    private List<List<Map<String, Object>>> requestSpeedsPerAttempt(final Path base, final List<AttemptCounts> attempts) {
+    private List<List<Map<String, Object>>> requestSpeedsPerAttempt(
+            final Path base,
+            final List<AttemptCounts> attempts
+    ) {
         final Map<String, List<Map<String, Object>>> bySession = requestSpeedsBySession(base,
                 attempts.stream()
                         .map(AttemptCounts::sessionUuid)
@@ -1100,7 +1171,12 @@ public class BenchController {
      *  time-to-first-token, and decode tok/s from completion_tokens over the remaining
      *  (total - time-to-first-token) span - strictly a fallback, never overwriting a backend's own
      *  reported figures when those are present. */
-    private static Map<String, Object> parseRequestSpeedEntry(final com.fasterxml.jackson.core.JsonFactory factory, final String line, final Set<String> sessionIds, final LocalModelBackend backend) {
+    private static Map<String, Object> parseRequestSpeedEntry(
+            final com.fasterxml.jackson.core.JsonFactory factory,
+            final String line,
+            final Set<String> sessionIds,
+            final LocalModelBackend backend
+    ) {
         final LocalModelBackend.SpeedFieldNames speedFields = backend.speedFieldNames();
         try (var p = factory.createParser(line)) {
             if (p.nextToken() != com.fasterxml.jackson.core.JsonToken.START_OBJECT) return null;
@@ -1192,7 +1268,10 @@ public class BenchController {
 
     /** #472/#475: the finished-run counterpart of taskStats() above - see taskAttemptsForRun(). */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/stats")
-    public Map<String, Object> taskStatsForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public Map<String, Object> taskStatsForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         try {
             final var base = Path.of(props.resultsDir(), runId).toRealPath();
             final var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -1289,7 +1368,10 @@ public class BenchController {
 
     /** #472/#475: the finished-run counterpart of taskJudge() above - see taskAttemptsForRun(). */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/judge")
-    public List<Map<String, Object>> taskJudgeForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public List<Map<String, Object>> taskJudgeForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         try {
             final var base = Path.of(props.resultsDir(), runId).toRealPath();
             final Path dir = base.resolve("judge");
@@ -1360,7 +1442,11 @@ public class BenchController {
      *  SAME one real attempt. Still correctly excludes a genuinely abandoned pre-Restart attempt's
      *  stale checkpoints, since a real Restart's new attempt starts well outside their tolerance. */
 
-    private static List<String> judgeStampsInAttemptWindow(final Collection<String> stamps, final AttemptCounts a, final Duration tolerance) {
+    private static List<String> judgeStampsInAttemptWindow(
+            final Collection<String> stamps,
+            final AttemptCounts a,
+            final Duration tolerance
+    ) {
         final Instant start = parseInstantOrNull(a.startedIso());
         if (start == null) return List.of();
         final Instant windowStart = start.minus(tolerance);
@@ -1398,7 +1484,10 @@ public class BenchController {
      *  alone). "" (the legacy, unstamped shape) groups together too but has no real timestamp to
      *  match against an attempt's own start time, so those checkpoints are never attributed to
      *  any one attempt - an acceptable gap for pre-#307 runs, not this one. */
-    private static Map<String, List<JudgeCheckpoint>> judgeCheckpointsByAttemptStamp(final Path base, final String taskId) {
+    private static Map<String, List<JudgeCheckpoint>> judgeCheckpointsByAttemptStamp(
+            final Path base,
+            final String taskId
+    ) {
         final Path dir = base.resolve("judge");
         if (!Files.isDirectory(dir) || !isContainedEvenViaSymlinks(base, dir)) return Map.of();
         final Pattern pattern = Pattern.compile(Pattern.quote(taskId) + "-(?:(.+)-)?turn(\\d+)\\.md");
@@ -1429,7 +1518,11 @@ public class BenchController {
      *  turn boundary, whenever that is - delivery (and the resulting durable log entry in the
      *  task's own session) happens over there, not here. */
     @PostMapping("/api/jobs/{id}/tasks/{taskId}/intervene")
-    public void intervene(@PathVariable UUID id, @PathVariable String taskId, @RequestBody Map<String, String> body) {
+    public void intervene(
+            @PathVariable UUID id,
+            @PathVariable String taskId,
+            @RequestBody Map<String, String> body
+    ) {
         final Map<String, Object> job = queue.get(id);   // #296's own reasoning: a bad id must 404 before anything else
         final String text = body.get("text");
         if (text == null || text.isBlank()) throw new IllegalArgumentException("text must not be blank");
@@ -1450,7 +1543,10 @@ public class BenchController {
 
     /** #472/#475: the finished-run counterpart of taskPrompt() above - see taskAttemptsForRun(). */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/prompt")
-    public Map<String, Object> taskPromptForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public Map<String, Object> taskPromptForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         // INTEGRATION/FIX-W* are stage rows now too (see plan()'s own INTEGRATION_STAGE/FIX-W
         // handling) - Packs.taskInstruction()'s generic "Implement task X only" framing is wrong
         // for either (they're not real plan tasks), so each gets its own REAL instruction instead,
@@ -1493,7 +1589,10 @@ public class BenchController {
 
     /** #472/#475: the finished-run counterpart of taskDiff() above - see taskAttemptsForRun(). */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/diff")
-    public Map<String, Object> taskDiffForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public Map<String, Object> taskDiffForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         return diffAgainstTagForRun(runId, "phase/" + taskId);
     }
 
@@ -1633,14 +1732,21 @@ public class BenchController {
     // once the task currently in progress actually finishes, instead of mid-task where it can
     // discard real work. A job that is not currently running has no "current task" to wait for, so
     // this just falls back to pausing it outright, the same as the immediate endpoint would.
-    @PostMapping("/api/jobs/{id}/pause-after-task") public Map<String, Object> pauseAfterTask(@PathVariable UUID id) {
+    @PostMapping("/api/jobs/{id}/pause-after-task") public Map<String, Object> pauseAfterTask(
+            @PathVariable UUID id
+    ) {
         final Map<String, Object> job = queue.get(id);
         if (!"running".equals(job.get("status"))) return queue.pause(id);
         pauseAfterTask.request(String.valueOf(job.get("run_id")), id);
         return job;
     }
-    @PostMapping("/api/jobs/{id}/requeue") public Map<String, Object> requeue(@PathVariable UUID id) { return queue.requeue(id, props.resultsDir()); }
-    @PostMapping("/api/jobs/{id}/priority") public Map<String, Object> priority(final @PathVariable UUID id, final @RequestBody Map<String, Object> body) {
+    @PostMapping("/api/jobs/{id}/requeue") public Map<String, Object> requeue(
+            @PathVariable UUID id
+    ) { return queue.requeue(id, props.resultsDir()); }
+    @PostMapping("/api/jobs/{id}/priority") public Map<String, Object> priority(
+            final @PathVariable UUID id,
+            final @RequestBody Map<String, Object> body
+    ) {
         // a missing or non-numeric priority would NPE/CCE into a 500 on the raw (int) cast
         if (!(body.get("priority") instanceof Number n)) throw new IllegalArgumentException("'priority' must be a number");
         queue.setPriority(id, n.intValue());
@@ -1737,8 +1843,11 @@ public class BenchController {
      *  lives - manifest.plan.tasks only carries id/title/deps/checks) the same safe way
      *  file()/plan() already resolve a run's own files. */
     @PostMapping("/api/runs/{a}/compare/{b}/match-tasks")
-    public Map<String, Object> matchTasks(@PathVariable String a, @PathVariable String b,
-                                          @RequestBody(required = false) Map<String, Object> body) throws Exception {
+    public Map<String, Object> matchTasks(
+            @PathVariable String a,
+            @PathVariable String b,
+            @RequestBody(required = false) Map<String, Object> body
+    ) throws Exception {
         final List<PlanTask> aTasks = runPlanTasks(a);
         final List<PlanTask> bTasks = runPlanTasks(b);
         final String reviewerModel = body == null ? null : (String) body.get("reviewer_model");
@@ -1759,7 +1868,10 @@ public class BenchController {
         } catch (final Exception e) { return List.of(); }
     }
 
-    static List<Double> metricValues(final List<StatsService.RunSummary> runs, final String metric) {
+    static List<Double> metricValues(
+            final List<StatsService.RunSummary> runs,
+            final String metric
+    ) {
         return switch (metric) {
             case "score" -> runs.stream()
                     .map(StatsService.RunSummary::score)
@@ -1832,7 +1944,9 @@ public class BenchController {
      *  (backend.providerKey()) - there is no such column in the providers table itself, this is
      *  purely the application-level "which key means local" convention, surfaced so the UI stops
      *  hardcoding the literal "omlx" string to find it. */
-    private Map<String, Object> providerRow(final com.strgmai.ace.service.agent.ProviderStore.Provider p) {
+    private Map<String, Object> providerRow(
+            final com.strgmai.ace.service.agent.ProviderStore.Provider p
+    ) {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", p.id());
         row.put("name", p.name());
@@ -1872,7 +1986,10 @@ public class BenchController {
     }
 
     @PutMapping("/api/providers/{id}")
-    public Map<String, Object> updateProvider(final @PathVariable UUID id, final @RequestBody Map<String, Object> body) {
+    public Map<String, Object> updateProvider(
+            final @PathVariable UUID id,
+            final @RequestBody Map<String, Object> body
+    ) {
         // #api_key is the one field where "absent from the request" and "present but blank" mean
         // different things (leave unchanged vs clear it) - containsKey, not getOrDefault, is the
         // only way to tell them apart; the UI never round-trips the real value back, so it can
@@ -1975,7 +2092,10 @@ public class BenchController {
      *  incremental text after that - but scoped to one task's own session, not the whole job. */
 
     @GetMapping("/api/jobs/{id}/tasks/{taskId}/transcript")
-    public SseEmitter taskTranscript(final @PathVariable UUID id, final @PathVariable String taskId) {
+    public SseEmitter taskTranscript(
+            final @PathVariable UUID id,
+            final @PathVariable String taskId
+    ) {
         queue.get(id); // #296's own reasoning: a bad id must 404 before the stream ever opens
         final var emitter = new SseEmitter(30 * 60 * 1000L);
         final var transcript = new TaskTranscript();
@@ -2012,7 +2132,10 @@ public class BenchController {
      *  instance renders the task's whole session (tail-capped) on its very first poll() call - see
      *  that class's own javadoc - so there's no polling loop to run here. */
     @GetMapping("/api/runs/{runId}/tasks/{taskId}/transcript")
-    public Map<String, Object> taskTranscriptForRun(@PathVariable String runId, @PathVariable String taskId) {
+    public Map<String, Object> taskTranscriptForRun(
+            @PathVariable String runId,
+            @PathVariable String taskId
+    ) {
         final var sessionsDir = Path.of(props.resultsDir(), runId, "sessions");
         final String block = new TaskTranscript().poll(sessionsDir, taskId, transcriptTailCapChars);
         return Map.of("text", block == null ? "" : block);

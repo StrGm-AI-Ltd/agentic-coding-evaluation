@@ -25,8 +25,15 @@ import java.util.Map;
 public final class JobLiveState implements Serializable {
 
     /** One row of the recent-requests table. */
-    public record RequestRow(String ts, Integer status, Double latencySec, Double ttftSec,
-            Long tokens, boolean clientAborted, String abortReason) implements Serializable {
+    public record RequestRow(
+            String ts,
+            Integer status,
+            Double latencySec,
+            Double ttftSec,
+            Long tokens,
+            boolean clientAborted,
+            String abortReason
+    ) implements Serializable {
     }
 
     /** One row of the sessions table: its short label, a human-readable description of what the
@@ -44,9 +51,21 @@ public final class JobLiveState implements Serializable {
      *  everything after it - a request with no ttft_sec, e.g. non-streamed, contributes to neither
      *  rather than guessing the split). id is the full session id (correlation key) - label is the
      *  truncated display form. */
-    public record SessionRow(String id, String label, String description, String endedStage,
-            Double avgPrefillTokPerSec, Double avgDecodeTokPerSec, Double wallSec, Long totalTokens,
-            Double prefillWallSec, Double decodeWallSec, String ts, String name, Long promptTokens) implements Serializable {
+    public record SessionRow(
+            String id,
+            String label,
+            String description,
+            String endedStage,
+            Double avgPrefillTokPerSec,
+            Double avgDecodeTokPerSec,
+            Double wallSec,
+            Long totalTokens,
+            Double prefillWallSec,
+            Double decodeWallSec,
+            String ts,
+            String name,
+            Long promptTokens
+    ) implements Serializable {
     }
 
     private static final long serialVersionUID = 1L;

@@ -29,14 +29,25 @@ final class JobEventLoop implements Runnable {
 
     private volatile boolean connectionLost;
 
-    JobEventLoop(final ServiceClient client, final String jobId, final Supplier<Boolean> stopped,
-            final Consumer<SseEvent> onEvent, final Runnable onConnectionLost) {
+    JobEventLoop(
+            final ServiceClient client,
+            final String jobId,
+            final Supplier<Boolean> stopped,
+            final Consumer<SseEvent> onEvent,
+            final Runnable onConnectionLost
+    ) {
         this(client, jobId, stopped, onEvent, onConnectionLost, 2000);
     }
 
     /** Package-private for tests: a short backoff keeps the retry cases fast. */
-    JobEventLoop(final ServiceClient client, final String jobId, final Supplier<Boolean> stopped,
-            final Consumer<SseEvent> onEvent, final Runnable onConnectionLost, final long backoffMs) {
+    JobEventLoop(
+            final ServiceClient client,
+            final String jobId,
+            final Supplier<Boolean> stopped,
+            final Consumer<SseEvent> onEvent,
+            final Runnable onConnectionLost,
+            final long backoffMs
+    ) {
         this.client = client;
         this.jobId = jobId;
         this.stopped = stopped;

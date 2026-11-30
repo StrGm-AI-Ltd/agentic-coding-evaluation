@@ -73,7 +73,12 @@ final class RunTaskDialog {
         dialog.open();
     }
 
-    private static void loadPrompt(final ServiceClient client, final String runId, final String taskId, final Div promptBody) {
+    private static void loadPrompt(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div promptBody
+    ) {
         try {
             final var prompt = client.runTaskPrompt(runId, taskId);
             promptBody.add(new com.vaadin.flow.component.Html("<div class=\"md-body\">" + Markdown.toHtml(prompt.text()) + "</div>"));
@@ -82,7 +87,12 @@ final class RunTaskDialog {
         }
     }
 
-    private static void loadDiff(final ServiceClient client, final String runId, final String taskId, final Div diffBody) {
+    private static void loadDiff(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div diffBody
+    ) {
         try {
             final var diff = client.runTaskDiff(runId, taskId);
             diffBody.add(DiffView.render(diff));
@@ -91,7 +101,12 @@ final class RunTaskDialog {
         }
     }
 
-    private static void loadHistory(final ServiceClient client, final String runId, final String taskId, final Div historyBody) {
+    private static void loadHistory(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div historyBody
+    ) {
         try {
             final var attempts = client.runTaskAttempts(runId, taskId);
             if (attempts.isEmpty()) {
@@ -118,7 +133,12 @@ final class RunTaskDialog {
         }
     }
 
-    private static void loadJudge(final ServiceClient client, final String runId, final String taskId, final Div judgeBody) {
+    private static void loadJudge(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div judgeBody
+    ) {
         try {
             final var checkpoints = client.runTaskJudge(runId, taskId);
             if (checkpoints.isEmpty()) {
@@ -138,7 +158,12 @@ final class RunTaskDialog {
         }
     }
 
-    private static void loadStats(final ServiceClient client, final String runId, final String taskId, final Div statsBody) {
+    private static void loadStats(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div statsBody
+    ) {
         try {
             final var stats = client.runTaskStats(runId, taskId);
             if ("not_started".equals(stats.path("state").asText(null))) {
@@ -173,7 +198,12 @@ final class RunTaskDialog {
         }
     }
 
-    private static void loadTranscript(final ServiceClient client, final String runId, final String taskId, final Div transcriptBody) {
+    private static void loadTranscript(
+            final ServiceClient client,
+            final String runId,
+            final String taskId,
+            final Div transcriptBody
+    ) {
         try {
             final var text = client.runTaskTranscript(runId, taskId).text();
             transcriptBody.add(text == null || text.isBlank()

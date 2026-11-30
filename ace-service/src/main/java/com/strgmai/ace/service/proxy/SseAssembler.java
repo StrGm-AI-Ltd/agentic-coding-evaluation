@@ -17,7 +17,14 @@ public final class SseAssembler {
 
     private SseAssembler() {}
 
-    public record Assembled(String content, String reasoning, List<Map<String, Object>> toolCalls, String finishReason, JsonNode usage, String error) {}
+    public record Assembled(
+            String content,
+            String reasoning,
+            List<Map<String, Object>> toolCalls,
+            String finishReason,
+            JsonNode usage,
+            String error
+    ) {}
 
     /** #415: a top-level `"error"` key - the OpenAI-API shape an upstream can send even on a 200
      *  streamed response (distinct from a transport-level failure, RecordingProxy's own

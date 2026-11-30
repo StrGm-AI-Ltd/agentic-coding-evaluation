@@ -79,7 +79,10 @@ public final class Panels {
      *  caller and mutated in place afterward (JobDetailView's own stepLine/activeTimeLine fields,
      *  updated via setText() on every 2s poll) - rebuilding a String-valued tile from scratch each
      *  poll would otherwise steal focus/selection the same way a full-DOM rebuild would. */
-    public static Div statTile(final String label, final com.vaadin.flow.component.Component value) {
+    public static Div statTile(
+            final String label,
+            final com.vaadin.flow.component.Component value
+    ) {
         final var tile = tileShell(label);
         tile.add(value);
         return tile;
@@ -117,7 +120,10 @@ public final class Panels {
     /** #476 (PR 3/3): a boxed card wrapper for an existing section - same sectionTitle() header
      *  as before, now with no border/background chrome around its content (#529: Aura migration).
      */
-    public static Div card(final String title, final com.vaadin.flow.component.Component... children) {
+    public static Div card(
+            final String title,
+            final com.vaadin.flow.component.Component... children
+    ) {
         final var card = new Div(sectionTitle(title));
         card.add(children);
         // VerticalLayout (both JobDetailView/RunDetailView themselves, and liveSection) does NOT

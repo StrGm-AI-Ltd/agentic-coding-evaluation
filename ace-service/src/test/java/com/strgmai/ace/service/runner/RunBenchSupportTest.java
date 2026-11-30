@@ -152,7 +152,9 @@ class RunBenchSupportTest {
     /** one malformed line (e.g. a write caught mid-flush by the very moment of cancellation) must
      *  not sink the whole recovery - every OTHER line's own count still has to land. */
     @Test
-    void recoverCountsOnTimeoutSkipsOneMalformedLineRatherThanLosingTheWholeCount(@org.junit.jupiter.api.io.TempDir final Path dir) throws IOException {
+    void recoverCountsOnTimeoutSkipsOneMalformedLineRatherThanLosingTheWholeCount(
+            @org.junit.jupiter.api.io.TempDir final Path dir
+    ) throws IOException {
         final Path f = dir.resolve("s.jsonl");
         Files.writeString(f, String.join("\n",
                 "{\"type\":\"message\",\"message\":{\"role\":\"assistant\"}}",

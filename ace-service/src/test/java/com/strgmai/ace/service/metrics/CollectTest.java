@@ -24,7 +24,9 @@ class CollectTest {
     }
 
     @Test
-    void sequentialTaskSecondsAreSummedIntoTotalWallSec(@TempDir final Path runDir) throws Exception {
+    void sequentialTaskSecondsAreSummedIntoTotalWallSec(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of(
                 "phases", List.of(Map.of("id", "p1_plan", "seconds", 0.0)),
@@ -39,7 +41,9 @@ class CollectTest {
      *  need to surface as a run-level effort signal, distinct from a run where every task one-shot
      *  cleanly. */
     @Test
-    void retriedAndRescuedTasksAreCountedAtTheRunLevel(@TempDir final Path runDir) throws Exception {
+    void retriedAndRescuedTasksAreCountedAtTheRunLevel(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         Files.writeString(runDir.resolve("task_attempts.jsonl"), String.join("\n",
                 "{\"task_id\":\"T1\",\"attempt_number\":1,\"rc\":3}",
@@ -54,7 +58,9 @@ class CollectTest {
     }
 
     @Test
-    void aRunWithNoTaskAttemptsFileReportsZeroEffortCounts(@TempDir final Path runDir) throws Exception {
+    void aRunWithNoTaskAttemptsFileReportsZeroEffortCounts(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("phases", List.of(), "tasks", List.of(), "waves", List.of());
         final Map<String, Object> out = Collect.collect(runDir, manifest);
@@ -70,7 +76,9 @@ class CollectTest {
      *  journal file exists (an empty @TempDir run short-circuits before ever reaching that parse,
      *  which is why the other tests in this file never caught it). */
     @Test
-    void aResumedPhaseWithNoRecordedTimestampsDoesNotCrashFactsCollection(@TempDir final Path runDir) throws Exception {
+    void aResumedPhaseWithNoRecordedTimestampsDoesNotCrashFactsCollection(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         Files.writeString(runDir.resolve("interactions.jsonl"), "");   // must exist, even if empty
         final Map<String, Object> manifest = Map.of(
@@ -80,7 +88,9 @@ class CollectTest {
     }
 
     @Test
-    void aWaveTasksIndividualSecondsAreSkippedInFavourOfTheWavesOwnWallClockSeconds(@TempDir final Path runDir) throws Exception {
+    void aWaveTasksIndividualSecondsAreSkippedInFavourOfTheWavesOwnWallClockSeconds(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         // two tasks ran CONCURRENTLY in a 100s wave: summing their individual durations (60s + 90s)
         // would double-count real time, since they overlapped rather than ran back-to-back
@@ -98,7 +108,9 @@ class CollectTest {
     /** trajectory_use=direct: the reviewer's own score IS the blended term, not agreement with the
      *  harness's objective trajectory index (issue #30 - this mode had no implementation at all). */
     @Test
-    void trajectoryUseDirectBlendsTheReviewersRawScore(@TempDir final Path runDir) throws Exception {
+    void trajectoryUseDirectBlendsTheReviewersRawScore(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);   // weighted_score_pct: 90.0
         final Map<String, Object> manifest = Map.of(
                 "phases", List.of(), "tasks", List.of(), "waves", List.of(),
@@ -113,7 +125,9 @@ class CollectTest {
     /** #32: journal_facts' averages must reach the leaderboard - they used to be computed by
      *  JournalFacts and then silently dropped (only completion_tokens was ever read out of it). */
     @Test
-    void avgLatencyAndFirstByteFlowFromJournalFactsIntoTheLeaderboard(@TempDir final Path runDir) throws Exception {
+    void avgLatencyAndFirstByteFlowFromJournalFactsIntoTheLeaderboard(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of(
                 "phases", List.of(), "tasks", List.of(), "waves", List.of(),
@@ -127,7 +141,9 @@ class CollectTest {
     /** New metric: speed_by_context is a chart data blob, not a leaderboard scalar, so it lives
      *  alongside "steps" at the top level - forwarded straight from journal_facts. */
     @Test
-    void speedByContextFlowsFromJournalFactsToTheTopLevel(@TempDir final Path runDir) throws Exception {
+    void speedByContextFlowsFromJournalFactsToTheTopLevel(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final List<Map<String, Object>> buckets = List.of(
                 Map.of("context_lo", 0L, "context_hi", 8192L, "requests", 2L,
@@ -142,7 +158,9 @@ class CollectTest {
     /** No journal_facts.speed_by_context (e.g. a run with no chat completions carrying
      *  prompt_tokens) - an empty list, not a missing key or a null. */
     @Test
-    void speedByContextIsAnEmptyListWhenJournalFactsHasNone(@TempDir final Path runDir) throws Exception {
+    void speedByContextIsAnEmptyListWhenJournalFactsHasNone(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("phases", List.of(), "tasks", List.of(), "waves", List.of());
         final Map<String, Object> out = Collect.collect(runDir, manifest);
@@ -152,7 +170,9 @@ class CollectTest {
     /** the default (unset trajectory_use, or "calibration"): unchanged from before #30 - rewarded
      *  for agreeing with the harness's own objective trajectory index, not for the raw score. */
     @Test
-    void trajectoryUseCalibrationIsTheUnchangedDefault(@TempDir final Path runDir) throws Exception {
+    void trajectoryUseCalibrationIsTheUnchangedDefault(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of(
                 "phases", List.of(), "tasks", List.of(), "waves", List.of(),
@@ -167,7 +187,9 @@ class CollectTest {
     /** efficiency_pct: how much of the rung's own declared wall-clock budget (ladder.json's
      *  budget_sec) was left unused - L1_migration_entity's is 2700s. */
     @Test
-    void efficiencyPctReflectsHowMuchOfTheRungSOwnBudgetWasLeftUnused(@TempDir final Path runDir) throws Exception {
+    void efficiencyPctReflectsHowMuchOfTheRungSOwnBudgetWasLeftUnused(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("task", "L1_migration_entity",
                 "phases", List.of(Map.of("id", "implement", "seconds", 1350.0)), "tasks", List.of(), "waves", List.of());
@@ -178,7 +200,9 @@ class CollectTest {
     }
 
     @Test
-    void efficiencyPctClampsAtZeroWhenOverBudgetRatherThanGoingNegative(@TempDir final Path runDir) throws Exception {
+    void efficiencyPctClampsAtZeroWhenOverBudgetRatherThanGoingNegative(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("task", "L1_migration_entity",
                 "phases", List.of(Map.of("id", "implement", "seconds", 5400.0)), "tasks", List.of(), "waves", List.of());   // 2x the 2700s budget
@@ -188,7 +212,9 @@ class CollectTest {
     }
 
     @Test
-    void efficiencyPctIsAbsentWhenTheRungDeclaresNoBudgetSec(@TempDir final Path runDir) throws Exception {
+    void efficiencyPctIsAbsentWhenTheRungDeclaresNoBudgetSec(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("task", "no-such-rung",
                 "phases", List.of(Map.of("id", "implement", "seconds", 100.0)), "tasks", List.of(), "waves", List.of());
@@ -201,7 +227,9 @@ class CollectTest {
      *  default) - every test above already pins agent_result_pct assuming it contributes nothing
      *  unless explicitly set. This confirms it DOES apply once an operator asks for it. */
     @Test
-    void efficiencyWeightBlendsIntoAgentResultPctOnlyWhenExplicitlySet(@TempDir final Path runDir) throws Exception {
+    void efficiencyWeightBlendsIntoAgentResultPctOnlyWhenExplicitlySet(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);   // weighted_score_pct: 90.0
         final Map<String, Object> manifest = Map.of("task", "L1_migration_entity",
                 "phases", List.of(Map.of("id", "implement", "seconds", 1350.0)), "tasks", List.of(), "waves", List.of(),
@@ -214,7 +242,9 @@ class CollectTest {
     }
 
     @Test
-    void efficiencyWeightContributesNothingWhenUnsetEvenWithAComputableEfficiencyPct(@TempDir final Path runDir) throws Exception {
+    void efficiencyWeightContributesNothingWhenUnsetEvenWithAComputableEfficiencyPct(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);   // weighted_score_pct: 90.0
         final Map<String, Object> manifest = Map.of("task", "L1_migration_entity",
                 "phases", List.of(Map.of("id", "implement", "seconds", 1350.0)), "tasks", List.of(), "waves", List.of());
@@ -232,7 +262,9 @@ class CollectTest {
      *  read from the journal within the task's own [start_iso, end_iso] window, the same windowed
      *  mechanism this class already uses for phases. */
     @Test
-    void perTaskReflectsManifestFieldsAndTheTasksOwnJournalWindow(@TempDir final Path runDir) throws Exception {
+    void perTaskReflectsManifestFieldsAndTheTasksOwnJournalWindow(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         Files.writeString(runDir.resolve("interactions.jsonl"),
                 "{\"ts\": \"2026-01-01T00:00:30Z\", \"path\": \"/v1/chat/completions\", \"status\": 200, "
@@ -254,7 +286,9 @@ class CollectTest {
     }
 
     @Test
-    void perTaskOverBudgetReflectsTheTaskWallTimeoutExitCode(@TempDir final Path runDir) throws Exception {
+    void perTaskOverBudgetReflectsTheTaskWallTimeoutExitCode(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("phases", List.of(), "waves", List.of(),
                 "tasks", List.of(Map.of("id", "T1", "rc", 124)));
@@ -268,7 +302,9 @@ class CollectTest {
      *  BenchController.taskStatsForRun()'s own javadoc. Its per_task row must degrade gracefully
      *  (every other field simply absent), never crash on the missing start_iso/end_iso/seconds. */
     @Test
-    void perTaskDegradesGracefullyForABareResumedTaskEntry(@TempDir final Path runDir) throws Exception {
+    void perTaskDegradesGracefullyForABareResumedTaskEntry(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("phases", List.of(), "waves", List.of(),
                 "tasks", List.of(Map.of("id", "T1", "rc", 0, "resumed", true)));
@@ -286,7 +322,9 @@ class CollectTest {
      *  regardless of which invocation actually ran it) still carries its real reported outcome,
      *  wall time, and attempt window - recovered from there instead. */
     @Test
-    void perTaskFallsBackToTaskAttemptsJsonlForABareResumedEntry(@TempDir final Path runDir) throws Exception {
+    void perTaskFallsBackToTaskAttemptsJsonlForABareResumedEntry(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         Files.writeString(runDir.resolve("task_attempts.jsonl"),
                 "{\"task_id\":\"T1\",\"attempt_number\":1,\"attempt_started\":\"2026-01-01T00:00:00Z\","
@@ -311,7 +349,9 @@ class CollectTest {
      *  was written) - a run resumed AFTER that fix now recovers it the same way every other
      *  task_attempts.jsonl-backed field already does. */
     @Test
-    void perTaskRecoversDoneVerifiedWhenTheTaskAttemptsJsonlLineCarriesIt(@TempDir final Path runDir) throws Exception {
+    void perTaskRecoversDoneVerifiedWhenTheTaskAttemptsJsonlLineCarriesIt(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         Files.writeString(runDir.resolve("task_attempts.jsonl"),
                 "{\"task_id\":\"T1\",\"attempt_number\":1,\"attempt_started\":\"2026-01-01T00:00:00Z\","
@@ -329,7 +369,9 @@ class CollectTest {
      *  bundleWorkspace() already writes into the results directory, with no dependency on the run's
      *  live (possibly long-gone) workspace. */
     @Test
-    void perTaskComputesFilesChangedFromTheWorkspaceBundle(@TempDir final Path runDir) throws Exception {
+    void perTaskComputesFilesChangedFromTheWorkspaceBundle(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final var ws = Files.createTempDirectory("ws-for-bundle");
         com.strgmai.ace.service.runner.RunBenchSupport.snapshot(ws, "phase/start");
@@ -346,7 +388,9 @@ class CollectTest {
     }
 
     @Test
-    void perTaskFilesChangedIsAbsentWithNoWorkspaceBundle(@TempDir final Path runDir) throws Exception {
+    void perTaskFilesChangedIsAbsentWithNoWorkspaceBundle(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeOracle(runDir);
         final Map<String, Object> manifest = Map.of("phases", List.of(), "waves", List.of(),
                 "tasks", List.of(Map.of("id", "T1", "rc", 0, "seconds", 10.0, "reported", "done")));
@@ -355,7 +399,12 @@ class CollectTest {
         assertFalse(t1.containsKey("files_changed"));
     }
 
-    private static void writeSession(final Path runDir, final String fileName, final String label, final String... lines) throws Exception {
+    private static void writeSession(
+            final Path runDir,
+            final String fileName,
+            final String label,
+            final String... lines
+    ) throws Exception {
         final Path sessions = runDir.resolve("sessions");
         Files.createDirectories(sessions);
         final var all = new java.util.ArrayList<String>();
@@ -376,7 +425,9 @@ class CollectTest {
      *  own baseline (median) gap between every OTHER turn - never the raw turn time itself, since
      *  even an uncompacted turn still takes real time to do real work. */
     @Test
-    void overheadIsTheExcessBeyondTheSessionsOwnNormalGapNotTheRawTurnTime(@TempDir final Path runDir) throws Exception {
+    void overheadIsTheExcessBeyondTheSessionsOwnNormalGapNotTheRawTurnTime(
+            @TempDir final Path runDir
+    ) throws Exception {
         // 3 normal gaps of 10s each (baseline = 10s median), then a compaction, then a turn 50s
         // later - overhead = 50 - 10 = 40s
         writeSession(runDir, "a.jsonl", "T1",
@@ -395,7 +446,9 @@ class CollectTest {
     }
 
     @Test
-    void aSessionWithNoCompactionsAtAllReportsZeroOverhead(@TempDir final Path runDir) throws Exception {
+    void aSessionWithNoCompactionsAtAllReportsZeroOverhead(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeSession(runDir, "a.jsonl", "T1",
                 turn("2026-01-01T00:00:00Z"), turn("2026-01-01T00:00:10Z"), turn("2026-01-01T00:00:20Z"));
         final Map<String, Object> out = Collect.compactionOverhead(runDir);
@@ -407,7 +460,9 @@ class CollectTest {
     /** #353: a session that compacts on literally every turn has no "normal" gap of its own to
      *  compare against - must read as zero overhead, not crash or divide against an empty list. */
     @Test
-    void aSessionCompactingOnEveryTurnHasNoBaselineAndReadsAsZeroRatherThanCrashing(@TempDir final Path runDir) throws Exception {
+    void aSessionCompactingOnEveryTurnHasNoBaselineAndReadsAsZeroRatherThanCrashing(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeSession(runDir, "a.jsonl", "T1",
                 turn("2026-01-01T00:00:00Z"), COMPACTION, turn("2026-01-01T00:00:10Z"), COMPACTION, turn("2026-01-01T00:00:20Z"));
         assertDoesNotThrow(() -> {
@@ -430,7 +485,9 @@ class CollectTest {
      *  coherent "cumulative overhead over the whole run's wall-clock timeline" line even when
      *  tasks ran sequentially (or in parallel waves) rather than needing one line per task. */
     @Test
-    void theTimelinePoolsEveryTasksOwnEventsSortedByAbsoluteTimestamp(@TempDir final Path runDir) throws Exception {
+    void theTimelinePoolsEveryTasksOwnEventsSortedByAbsoluteTimestamp(
+            @TempDir final Path runDir
+    ) throws Exception {
         // T2's own single compaction event happens chronologically BEFORE T1's, despite T1 being
         // written first and alphabetically first - the timeline must still come out T2-then-T1
         writeSession(runDir, "a.jsonl", "T1",
@@ -456,7 +513,9 @@ class CollectTest {
      *  last silently overwriting the other's contribution. The run-level total_sec already summed
      *  correctly across files even before this fix; only the per-task entry was wrong. */
     @Test
-    void perTaskOverheadAccumulatesAcrossMultipleSessionFilesSharingTheSameLabel(@TempDir final Path runDir) throws Exception {
+    void perTaskOverheadAccumulatesAcrossMultipleSessionFilesSharingTheSameLabel(
+            @TempDir final Path runDir
+    ) throws Exception {
         writeSession(runDir, "a.jsonl", "T16",
                 turn("2026-01-01T00:00:00Z"), turn("2026-01-01T00:00:10Z"),
                 turn("2026-01-01T00:00:20Z"), turn("2026-01-01T00:00:30Z"),

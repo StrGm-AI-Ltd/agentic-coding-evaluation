@@ -24,10 +24,25 @@ public final class StatsService {
 
     public StatsService() {}
 
-    public record RunSummary(String dir, String task, String model, String mode, Double functional, Double score,
-                             Double partial, Double agentResult, boolean valid, List<String> reasons, boolean contended, boolean poolable,
-                             int implWall, int implTokens, Map<String, Object> key, List<String> statusOrder,
-                             Map<String, String> checkStatus) {}
+    public record RunSummary(
+            String dir,
+            String task,
+            String model,
+            String mode,
+            Double functional,
+            Double score,
+            Double partial,
+            Double agentResult,
+            boolean valid,
+            List<String> reasons,
+            boolean contended,
+            boolean poolable,
+            int implWall,
+            int implTokens,
+            Map<String, Object> key,
+            List<String> statusOrder,
+            Map<String, String> checkStatus
+    ) {}
 
     public static final List<String> KEY_FIELDS = List.of("task", "step", "registry", "run_oracle", "contract", "task_prompt",
             "mode", "parallel", "plan_source", "handoff_notes", "system_rules", "length_policy", "budgets_wall", "budgets_tokens",
@@ -82,7 +97,12 @@ public final class StatsService {
     }
 
     /** port of filter_runs: refuse to pool non-comparable runs, name the culprit */
-    public List<RunSummary> filterRuns(final List<RunSummary> runs, final boolean allowPartial, final boolean includeInvalid, final String label) {
+    public List<RunSummary> filterRuns(
+            final List<RunSummary> runs,
+            final boolean allowPartial,
+            final boolean includeInvalid,
+            final String label
+    ) {
         for (String k : KEY_FIELDS) {
             final Set<String> vals = new HashSet<>();
             runs.forEach(r -> vals.add(String.valueOf(r.key().get(k))));
@@ -122,7 +142,12 @@ public final class StatsService {
     }
 
     /** port of permutation_test: UNPAIRED ONE-SIDED two-sample permutation test; p-value for mean(a) > mean(b) */
-    public static double permutationTest(final double[] a, final double[] b, final int n, final long seed) {
+    public static double permutationTest(
+            final double[] a,
+            final double[] b,
+            final int n,
+            final long seed
+    ) {
         final var rnd = new Random(seed);
         final double obs = mean(a) - mean(b);
         final double[] pool = new double[a.length + b.length];
@@ -142,7 +167,11 @@ public final class StatsService {
     }
 
     /** port of the harness-effect budget matching: the total WORK budget must be matched (P-1) */
-    public static void requireMatchedBudgets(final RunSummary a, final RunSummary b, final boolean allowMismatch) {
+    public static void requireMatchedBudgets(
+            final RunSummary a,
+            final RunSummary b,
+            final boolean allowMismatch
+    ) {
         final String msg = "implementation budgets A=" + a.implWall() + "s/" + a.implTokens() + " tok vs B=" + b.implWall() + "s/" + b.implTokens() + " tok";
         if (abs(a.implWall() - b.implWall()) > 0.02 * max(a.implWall(), b.implWall())
                 || abs(a.implTokens() - b.implTokens()) > 0.02 * max(a.implTokens(), b.implTokens())) {
@@ -198,7 +227,11 @@ public final class StatsService {
     }
 
     /** the compare verdict: diff, CI, one-sided p, and the minimum-detectable-difference warning */
-    public Map<String, Object> compare(final List<Double> a, final List<Double> b, final String metric) {
+    public Map<String, Object> compare(
+            final List<Double> a,
+            final List<Double> b,
+            final String metric
+    ) {
         final double obs = mean(a.stream()
                 .mapToDouble(Double::doubleValue)
                 .toArray()) - mean(b.stream()

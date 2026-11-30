@@ -85,7 +85,13 @@ public final class BlackboxScenarios {
         return a.status() == 200 ? dec(a.body().path("availableBalance").asText(null)) : null;
     }
 
-    private Resp order(String aid, final String side, final String qty, final String symbol, final String idemKey) {
+    private Resp order(
+            String aid,
+            final String side,
+            final String qty,
+            final String symbol,
+            final String idemKey
+    ) {
         return call("POST", "/orders", "{\"accountId\":\"" + aid + "\",\"symbol\":\"" + symbol + "\",\"side\":\"" + side
                 + "\",\"quantity\":\"" + qty + "\",\"limitPrice\":\"" + PRICES.get(symbol) + "\"}", idemKey);
     }
@@ -300,7 +306,10 @@ public final class BlackboxScenarios {
      *  {...}}}, post: {responses: {"201": {...}}}}`, into method -> [status codes]. Brace-matched
      *  (not a fixed-depth regex), since each status entry nests its own {description: ...} object;
      *  scoped to this shape, not a general JSON/YAML parser. */
-    private static void parseFlowPathValue(final String flow, final Map<String, List<String>> methods) {
+    private static void parseFlowPathValue(
+            final String flow,
+            final Map<String, List<String>> methods
+    ) {
         final Matcher m = Pattern.compile("\\b(get|post|put|delete|patch)\\s*:\\s*\\{").matcher(flow);
         while (m.find()) {
             final int open = m.end() - 1, close = matchingBrace(flow, open);
@@ -320,7 +329,11 @@ public final class BlackboxScenarios {
         return -1;
     }
 
-    static String matchTemplate(final Map<String, Map<String, List<String>>> paths, final String method, final String path) {
+    static String matchTemplate(
+            final Map<String, Map<String, List<String>>> paths,
+            final String method,
+            final String path
+    ) {
         for (Map.Entry<String, Map<String, List<String>>> e : paths.entrySet()) {
             final String rx = "^" + e.getKey().replaceAll("\\{[^}]+\\}", "[^/]+") + "$";
             if (Pattern.compile(rx).matcher(path).matches() && e.getValue().containsKey(method.toLowerCase()))

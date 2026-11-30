@@ -38,7 +38,8 @@ public record BenchProperties(
         // at the end, not next to javaHome, so every EXISTING positional constructor call site
         // (several in tests) keeps compiling unchanged rather than silently shifting every field
         // after it.
-        String gradleHome) {
+        String gradleHome
+) {
 
     public static final String HARNESS_VERSION = "jls-ref-1.0";   // goes into provenance + the comparability key
     public static final int RESULT_SCHEMA = 3;                   // port of registry.RESULT_SCHEMA

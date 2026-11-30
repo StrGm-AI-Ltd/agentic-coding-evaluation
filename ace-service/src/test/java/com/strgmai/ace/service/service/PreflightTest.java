@@ -23,11 +23,20 @@ import static org.mockito.Mockito.mockStatic;
  *  guaranteed-refused port for the "unreachable" case - no external services required either way. */
 class PreflightTest {
 
-    private static BenchProperties props(final String model, final String endpoint, final String javaHome) {
+    private static BenchProperties props(
+            final String model,
+            final String endpoint,
+            final String javaHome
+    ) {
         return props(model, endpoint, javaHome, "/opt/agent-gradle");
     }
 
-    private static BenchProperties props(final String model, final String endpoint, final String javaHome, final String gradleHome) {
+    private static BenchProperties props(
+            final String model,
+            final String endpoint,
+            final String javaHome,
+            final String gradleHome
+    ) {
         return new BenchProperties(model, endpoint, "", null, null, null, null, null, null, null,
                 null, null, null, javaHome, null, null, null, gradleHome);
     }
@@ -51,11 +60,20 @@ class PreflightTest {
         return home.toString();
     }
 
-    private static MockedStatic<DockerService> mockDocker(final int dockerRc, final int composeRc, final int gitRc) {
+    private static MockedStatic<DockerService> mockDocker(
+            final int dockerRc,
+            final int composeRc,
+            final int gitRc
+    ) {
         return mockDocker(dockerRc, composeRc, gitRc, 0);
     }
 
-    private static MockedStatic<DockerService> mockDocker(final int dockerRc, final int composeRc, final int gitRc, final int zshRc) {
+    private static MockedStatic<DockerService> mockDocker(
+            final int dockerRc,
+            final int composeRc,
+            final int gitRc,
+            final int zshRc
+    ) {
         return mockDocker(dockerRc, composeRc, gitRc, zshRc, 0);
     }
 
@@ -63,7 +81,13 @@ class PreflightTest {
      *  dependency AgentTools.bash() has on it (found live: a real deployment missing it crashed
      *  every bash tool call for hours with nothing refusing the run up front). #555: unzipRc is
      *  the same pattern again, for the same reason, found live the same way. */
-    private static MockedStatic<DockerService> mockDocker(final int dockerRc, final int composeRc, final int gitRc, final int zshRc, final int unzipRc) {
+    private static MockedStatic<DockerService> mockDocker(
+            final int dockerRc,
+            final int composeRc,
+            final int gitRc,
+            final int zshRc,
+            final int unzipRc
+    ) {
         return mockDocker(dockerRc, composeRc, gitRc, zshRc, unzipRc, 0);
     }
 
@@ -71,7 +95,14 @@ class PreflightTest {
      *  `gradle` at all, found live the same way git/zsh/unzip each were. Matched by cmd[0] ending
      *  in "/bin/gradle" rather than an exact name, since Preflight invokes it via its own full
      *  $ACE_GRADLE_HOME/bin/gradle path, not a bare "gradle" on PATH. */
-    private static MockedStatic<DockerService> mockDocker(final int dockerRc, final int composeRc, final int gitRc, final int zshRc, final int unzipRc, final int gradleRc) {
+    private static MockedStatic<DockerService> mockDocker(
+            final int dockerRc,
+            final int composeRc,
+            final int gitRc,
+            final int zshRc,
+            final int unzipRc,
+            final int gradleRc
+    ) {
         final MockedStatic<DockerService> docker = mockStatic(DockerService.class);
         docker.when(() -> DockerService.sh(anyInt(), any(String[].class))).thenAnswer(inv -> {
             Object[] all = inv.getArguments();   // Mockito flattens the varargs: [timeoutSec, cmd[0], cmd[1], ...]

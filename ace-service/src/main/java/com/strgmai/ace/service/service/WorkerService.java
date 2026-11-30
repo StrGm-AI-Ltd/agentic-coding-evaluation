@@ -52,9 +52,19 @@ public class WorkerService {
     private final RunRetention retention;
     private final JobDockerSidecar dockerSidecar;
 
-    public WorkerService(JobQueue queue, RunBench runBench, ImporterService importer, ExperimentsService experiments,
-                         Preflight preflight, TreatmentPin pin, BenchProperties props, ContextProbe probe, RecordingProxyFactory proxies,
-                         RunRetention retention, JobDockerSidecar dockerSidecar) {
+    public WorkerService(
+            JobQueue queue,
+            RunBench runBench,
+            ImporterService importer,
+            ExperimentsService experiments,
+            Preflight preflight,
+            TreatmentPin pin,
+            BenchProperties props,
+            ContextProbe probe,
+            RecordingProxyFactory proxies,
+            RunRetention retention,
+            JobDockerSidecar dockerSidecar
+    ) {
         this.queue = queue; this.runBench = runBench; this.importer = importer; this.experiments = experiments;
         this.preflight = preflight; this.pin = pin; this.props = props; this.probe = probe; this.proxies = proxies;
         this.retention = retention; this.dockerSidecar = dockerSidecar;

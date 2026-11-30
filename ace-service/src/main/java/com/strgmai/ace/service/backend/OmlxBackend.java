@@ -180,7 +180,11 @@ public final class OmlxBackend implements LocalModelBackend {
      *  last dated line before it, so it stays grouped with the entry it belongs to. Moved verbatim
      *  from RunBench.captureOmlxLog(). */
     @Override
-    public List<String> logLinesBetween(final Path file, final Instant start, final Instant end) throws IOException {
+    public List<String> logLinesBetween(
+            final Path file,
+            final Instant start,
+            final Instant end
+    ) throws IOException {
         final ZoneId zone = ZoneId.systemDefault();
         final LocalDateTime startLocal = LocalDateTime.ofInstant(start, zone);
         final LocalDateTime endLocal = LocalDateTime.ofInstant(end, zone);

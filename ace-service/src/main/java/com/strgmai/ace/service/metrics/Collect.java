@@ -24,7 +24,10 @@ public final class Collect {
     private Collect() {}
     static final ObjectMapper JSON = new ObjectMapper();
 
-    public static Map<String, Object> collect(final Path runDir, final Map<String, Object> manifest) throws Exception {
+    public static Map<String, Object> collect(
+            final Path runDir,
+            final Map<String, Object> manifest
+    ) throws Exception {
         final var journal = Path.of(String.valueOf(manifest.getOrDefault("interactions", runDir.resolve("interactions.jsonl").toString())));
         final Map<String, Object> jf = (Map<String, Object>) manifest.getOrDefault("journal_facts", Map.of());
         final Map<String, Object> out = new LinkedHashMap<>();
@@ -182,7 +185,11 @@ public final class Collect {
      *  directory itself - no dependency on the live workspace, which may be long gone by the time
      *  this runs again for an older run). Absent (not zero) when the bundle doesn't exist (a run
      *  from before #306) or the clone/diff itself fails - never a false "0 files changed". */
-    static Map<String, Object> perTask(final Path runDir, final Path journal, final List<Map<String, Object>> tasks) {
+    static Map<String, Object> perTask(
+            final Path runDir,
+            final Path journal,
+            final List<Map<String, Object>> tasks
+    ) {
         final Map<String, Map<String, Object>> latestAttempt = latestTaskAttempts(runDir);
         final Path filesChangedRepo = cloneBundleForDiffing(runDir);
         try {

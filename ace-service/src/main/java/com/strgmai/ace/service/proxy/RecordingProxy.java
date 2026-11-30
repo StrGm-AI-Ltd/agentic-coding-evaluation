@@ -75,9 +75,18 @@ public class RecordingProxy {
      *  server); set means relay to an external LLM provider instead, with every other proxy
      *  behavior (budget enforcement, sampler injection, the context-window check, journaling)
      *  unchanged - see forward()'s own use of these two fields. */
-    public record SamplerOverrides(Double temperature, Double topP, Integer topK, Double repetitionPenalty,
-                                    Integer maxOutputTokens, String reasoningEffort, Integer firstTokenTimeoutSec,
-                                    Integer contextWindow, String upstreamBaseUrl, String upstreamApiKey) {
+    public record SamplerOverrides(
+            Double temperature,
+            Double topP,
+            Integer topK,
+            Double repetitionPenalty,
+            Integer maxOutputTokens,
+            String reasoningEffort,
+            Integer firstTokenTimeoutSec,
+            Integer contextWindow,
+            String upstreamBaseUrl,
+            String upstreamApiKey
+    ) {
         public static final SamplerOverrides NONE = new SamplerOverrides(null, null, null, null, null, null, null, null, null, null);
     }
 
@@ -138,7 +147,12 @@ public class RecordingProxy {
         return start(journal, tokenBudget, tag, SamplerOverrides.NONE);
     }
 
-    public synchronized String start(Path journal, Long tokenBudget, String tag, SamplerOverrides overrides) throws Exception {
+    public synchronized String start(
+            Path journal,
+            Long tokenBudget,
+            String tag,
+            SamplerOverrides overrides
+    ) throws Exception {
         stop();
         this.journal = journal; this.tokenBudget = tokenBudget; this.tag = tag;
         this.overrides = overrides == null ? SamplerOverrides.NONE : overrides;
@@ -324,8 +338,14 @@ public class RecordingProxy {
         }
     }
 
-    private void streamSse(com.sun.net.httpserver.HttpExchange x, HttpResponse<InputStream> up,
-                           ObjectNode rec, JsonNode req, boolean isChat, long t0) throws Exception {
+    private void streamSse(
+            com.sun.net.httpserver.HttpExchange x,
+            HttpResponse<InputStream> up,
+            ObjectNode rec,
+            JsonNode req,
+            boolean isChat,
+            long t0
+    ) throws Exception {
         final List<byte[]> chunks = new CopyOnWriteArrayList<>();
         x.getResponseHeaders().set("Content-Type", "text/event-stream");
         x.sendResponseHeaders(up.statusCode(), 0);
@@ -414,7 +434,11 @@ public class RecordingProxy {
 
     private static double elapsed(long t0) { return round((nanoTime() - t0) / 1e7) / 100.0; }
 
-    private void reply(final com.sun.net.httpserver.HttpExchange x, final int status, final byte[] out) throws Exception {
+    private void reply(
+            final com.sun.net.httpserver.HttpExchange x,
+            final int status,
+            final byte[] out
+    ) throws Exception {
         try {
             x.getResponseHeaders().set("Content-Type", "application/json");
             x.sendResponseHeaders(status, out.length == 0 ? -1 : out.length);
@@ -424,7 +448,11 @@ public class RecordingProxy {
         } finally { try { x.close(); } catch (Exception ignore) {} }
     }
 
-    private synchronized void journalRecord(final ObjectNode rec, final JsonNode req, final JsonNode resp) {
+    private synchronized void journalRecord(
+            final ObjectNode rec,
+            final JsonNode req,
+            final JsonNode resp
+    ) {
         try {
             if (req != null) rec.set("request", req);
             if (resp != null) rec.set("response", resp);

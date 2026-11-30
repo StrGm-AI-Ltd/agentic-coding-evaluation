@@ -44,7 +44,10 @@ class WorkerServiceTest {
                 "queued", null, 0, null, null, false, false, null, null, pinnedRunnerSha, pinnedRunnerSha, java.util.Map.of());
     }
 
-    private static String withFakeHome(String tmpHome, final java.util.concurrent.Callable<String> body) throws Exception {
+    private static String withFakeHome(
+            String tmpHome,
+            final java.util.concurrent.Callable<String> body
+    ) throws Exception {
         final String realHome = System.getProperty("user.home");
         System.setProperty("user.home", tmpHome);
         try { return body.call(); } finally { System.setProperty("user.home", realHome); }

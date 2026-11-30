@@ -46,7 +46,8 @@ public final class Api {
             JsonNode manifest,
             JsonNode oracle,
             JsonNode metrics,
-            List<Check> checks) {
+            List<Check> checks
+    ) {
     }
 
     /** One oracle check result on a run. */
@@ -56,7 +57,8 @@ public final class Api {
             Double weight,
             String status,
             String detail,
-            String description) {
+            String description
+    ) {
     }
 
     /** GET /api/groups → {ranked: [...], indicative: [...]}. */
@@ -72,7 +74,8 @@ public final class Api {
             List<String> run_ids,
             Summary summary,
             String printed,
-            String refused) {
+            String refused
+    ) {
     }
 
     public record Summary(
@@ -80,7 +83,8 @@ public final class Api {
             Stats functional,
             Stats composite,
             Stats agent_result,
-            java.util.Map<String, CheckStat> matrix) {
+            java.util.Map<String, CheckStat> matrix
+    ) {
     }
 
     public record Stats(Double mean, List<Double> ci90, Integer n) {
@@ -96,7 +100,8 @@ public final class Api {
             String description,
             Integer budget_sec,
             Integer denominator,
-            List<RungCheck> checks) {
+            List<RungCheck> checks
+    ) {
     }
 
     public record RungCheck(String check_id, String category, Integer weight, String description) {
@@ -110,7 +115,8 @@ public final class Api {
             boolean model_ab,
             boolean allow_partial,
             boolean include_invalid,
-            boolean allow_budget_mismatch) {
+            boolean allow_budget_mismatch
+    ) {
     }
 
     /** Response of POST /api/compare — refused null means the comparison ran. */
@@ -152,9 +158,20 @@ public final class Api {
      *  (definition/plan/parallel-plan/self-review) rather than a real plan task - the UI hides the
      *  Restart tab for these (the per-task restart endpoint assumes a "phase/" + id tag that
      *  doesn't match any of these stages' own, irregular tag names). */
-    public record PlanTask(int order, String id, String title, String goal, List<String> deps,
-                           boolean implemented, boolean handoff_done, String reported_status, String reported_detail,
-                           int attempts, boolean rescued, boolean stage) {
+    public record PlanTask(
+            int order,
+            String id,
+            String title,
+            String goal,
+            List<String> deps,
+            boolean implemented,
+            boolean handoff_done,
+            String reported_status,
+            String reported_detail,
+            int attempts,
+            boolean rescued,
+            boolean stage
+    ) {
     }
 
     /** GET /api/jobs/{id}/tasks/{taskId}/prompt — progressively enriched: text is always the task's
@@ -167,9 +184,17 @@ public final class Api {
      *  before_sha/after_sha bound its own completed commit (or wave merge); finished=false means
      *  after_sha is empty and diff/new_files are the live, uncommitted working tree against
      *  before_sha (HEAD) instead — see BenchController.taskDiff(). */
-    public record TaskDiff(boolean started, boolean finished, String before_sha, String after_sha,
-                           String diff, boolean diff_truncated, List<NewFile> new_files,
-                           boolean new_files_truncated, String error) {
+    public record TaskDiff(
+            boolean started,
+            boolean finished,
+            String before_sha,
+            String after_sha,
+            String diff,
+            boolean diff_truncated,
+            List<NewFile> new_files,
+            boolean new_files_truncated,
+            String error
+    ) {
     }
 
     /** One untracked file a still-running task created — git diff alone never shows these. */
@@ -188,9 +213,17 @@ public final class Api {
      *  present with whatever effective value was actually used, override or run default.
      *  reported_status/reported_detail are the same self-reported outcome/reason PlanTask already
      *  carries for the CURRENT attempt - here, for every attempt. */
-    public record TaskAttempt(String task_id, String attempt_started, String attempt_ended,
-                              Map<String, Object> params, boolean overridden, int rc, double seconds,
-                              String reported_status, String reported_detail) {
+    public record TaskAttempt(
+            String task_id,
+            String attempt_started,
+            String attempt_ended,
+            Map<String, Object> params,
+            boolean overridden,
+            int rc,
+            double seconds,
+            String reported_status,
+            String reported_detail
+    ) {
     }
 
     /** #265: GET /api/jobs/{id}/tasks/{taskId}/judge — one entry per turn the mid-task judge fired
@@ -231,7 +264,8 @@ public final class Api {
             // properties are ignored" setting silently dropped it on the way into the UI. Without
             // this, buildRestartTab()/buildSessionRestartTab() can never show an operator what
             // override values (if any) are already active for a task from a previous restart.
-            Map<String, Object> task_overrides) {
+            Map<String, Object> task_overrides
+    ) {
     }
 
     /** One experiment — GET /api/experiments and /api/experiments/{id} (detail adds jobs). */
@@ -247,10 +281,18 @@ public final class Api {
             String status,
             JsonNode comparison,
             String created_at,
-            List<ExperimentJob> jobs) {
+            List<ExperimentJob> jobs
+    ) {
     }
 
-    public record ExperimentJob(String id, String arm, Integer repeat, String run_id, String status, String result_line) {
+    public record ExperimentJob(
+            String id,
+            String arm,
+            Integer repeat,
+            String run_id,
+            String status,
+            String result_line
+    ) {
     }
 
     /** GET /api/preflight — #108: synchronous (BenchController.preflight() runs every check inline
@@ -271,6 +313,14 @@ public final class Api {
      *  impossible, not just a convention someone could forget. `is_local` (#65) is which registered
      *  row is the local model backend - ProviderModelPicker uses it instead of a hardcoded "omlx"
      *  literal. */
-    public record Provider(String id, String name, String provider_key, String base_url, String default_model, boolean has_api_key, boolean is_local) {
+    public record Provider(
+            String id,
+            String name,
+            String provider_key,
+            String base_url,
+            String default_model,
+            boolean has_api_key,
+            boolean is_local
+    ) {
     }
 }

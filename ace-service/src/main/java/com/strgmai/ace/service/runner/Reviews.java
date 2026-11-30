@@ -37,7 +37,13 @@ public class Reviews {
     private final com.strgmai.ace.service.agent.ProviderStore providerStore;
     private final com.strgmai.ace.service.backend.LocalModelBackend backend;
 
-    public Reviews(BenchProperties props, ReferenceAgent agent, Intervene intervene, com.strgmai.ace.service.agent.ProviderStore providerStore, com.strgmai.ace.service.backend.LocalModelBackend backend) {
+    public Reviews(
+            BenchProperties props,
+            ReferenceAgent agent,
+            Intervene intervene,
+            com.strgmai.ace.service.agent.ProviderStore providerStore,
+            com.strgmai.ace.service.backend.LocalModelBackend backend
+    ) {
         this.props = props; this.agent = agent; this.intervene = intervene; this.providerStore = providerStore; this.backend = backend;
     }
 
@@ -61,14 +67,28 @@ public class Reviews {
         return out;
     }
 
-    public record ReviewOutcome(Map<String, Object> manifestFields, double seconds, String model, boolean external, boolean blind) {}
+    public record ReviewOutcome(
+            Map<String, Object> manifestFields,
+            double seconds,
+            String model,
+            boolean external,
+            boolean blind
+    ) {}
 
     /** self-review: end-of-run code review session producing review/self_review.json; the harness
      *  records the score, categories and severity-ranked findings, restores any code the reviewer
      *  touched, and later scores the reviewer's CALIBRATION against the oracle. */
-    public Map<String, Object> selfReview(Map<String, Object> cfg, Path ws, Path rd, Map<String, Object> manifest,
-                                          List<PlanTask> tasks, String promptText, RecordingProxyFactory proxies,
-                                          String reviewerModel, boolean blind) throws Exception {
+    public Map<String, Object> selfReview(
+            Map<String, Object> cfg,
+            Path ws,
+            Path rd,
+            Map<String, Object> manifest,
+            List<PlanTask> tasks,
+            String promptText,
+            RecordingProxyFactory proxies,
+            String reviewerModel,
+            boolean blind
+    ) throws Exception {
         final String localPrefix = backend.providerKey() + "/";
         String reviewer = providerStore.resolveModel(reviewerModel, localPrefix + cfg.getOrDefault("model", props.model()));
         final boolean external = !reviewer.startsWith(localPrefix);
@@ -145,8 +165,14 @@ public class Reviews {
      *  session id both survive a restart (ws is the run's own git repo; AgentSession.write() is
      *  unbuffered) - rebuilds the same shape selfReview() itself returns from those, instead of
      *  re-invoking an already-settled reviewer session via --continue. */
-    private Map<String, Object> resumedSelfReview(final Path ws, final Path rd, final Map<String, Object> manifest,
-                                                   final String reviewer, final boolean external, final boolean blind) throws Exception {
+    private Map<String, Object> resumedSelfReview(
+            final Path ws,
+            final Path rd,
+            final Map<String, Object> manifest,
+            final String reviewer,
+            final boolean external,
+            final boolean blind
+    ) throws Exception {
         final String runId = String.valueOf(manifest.get("run_id"));
         final var sessionId = UUID.nameUUIDFromBytes(("agentbench/" + runId + "/REVIEW").getBytes());
         final Path sessionFile = RunBenchSupport.findSessionFile(rd.resolve("sessions"), sessionId.toString());
@@ -186,8 +212,14 @@ public class Reviews {
 
     /** trajectory review: render the journal first (before the reviewer adds its own requests),
      *  then review the agent's process against the objective index. */
-    public Map<String, Object> trajectoryReview(Map<String, Object> cfg, Path ws, Path rd, Map<String, Object> manifest,
-                                                 String reviewerModel, RecordingProxyFactory proxies) throws Exception {
+    public Map<String, Object> trajectoryReview(
+            Map<String, Object> cfg,
+            Path ws,
+            Path rd,
+            Map<String, Object> manifest,
+            String reviewerModel,
+            RecordingProxyFactory proxies
+    ) throws Exception {
         final String localPrefix = backend.providerKey() + "/";
         String reviewer = providerStore.resolveModel(reviewerModel, localPrefix + cfg.getOrDefault("model", props.model()));
         final boolean external = !reviewer.startsWith(localPrefix);
@@ -274,8 +306,13 @@ public class Reviews {
      *  trajectoryReview() itself returns from those (plus a freshly-recomputed trajectory
      *  summary - cheap, pure analysis, no LLM call), instead of re-invoking an already-settled
      *  reviewer session via --continue. */
-    private Map<String, Object> resumedTrajectoryReview(final Path ws, final Path rd, final Map<String, Object> manifest,
-                                                          final String reviewer, final boolean external) throws Exception {
+    private Map<String, Object> resumedTrajectoryReview(
+            final Path ws,
+            final Path rd,
+            final Map<String, Object> manifest,
+            final String reviewer,
+            final boolean external
+    ) throws Exception {
         final String runId = String.valueOf(manifest.get("run_id"));
         final var sessionId = UUID.nameUUIDFromBytes(("agentbench/" + runId + "/TRAJECTORY_REVIEW").getBytes());
         final Path sessionFile = RunBenchSupport.findSessionFile(rd.resolve("sessions"), sessionId.toString());
@@ -316,7 +353,10 @@ public class Reviews {
 
     /** render the journal into trajectory/TRAJECTORY.md + the summary (the raw journal is megabytes) */
     @SuppressWarnings("unchecked")
-    public Map<String, Object> renderTrajectory(final Path rd, final Map<String, Object> manifest) throws Exception {
+    public Map<String, Object> renderTrajectory(
+            final Path rd,
+            final Map<String, Object> manifest
+    ) throws Exception {
         final Path journal = rd.resolve("interactions.jsonl");
         final List<Map<String, Object>> recs = new ArrayList<>();
         if (Files.isRegularFile(journal))
@@ -372,9 +412,19 @@ public class Reviews {
     static OffsetDateTimeHolder parseTs(String s) { return new OffsetDateTimeHolder(java.time.OffsetDateTime.parse(s.replace("Z", "+00:00"))); }
 
     /** one reviewer session; external reviewers' credentials pass through for this session only */
-    ReferenceAgent.SessionResult runReviewerSession(Map<String, Object> cfg, String name, Path packPath, Path sysPath,
-                                                     String reviewer, boolean external, Path ws, Path rd,
-                                                     Map<String, Object> manifest, RecordingProxyFactory proxies, Path log) throws Exception {
+    ReferenceAgent.SessionResult runReviewerSession(
+            Map<String, Object> cfg,
+            String name,
+            Path packPath,
+            Path sysPath,
+            String reviewer,
+            boolean external,
+            Path ws,
+            Path rd,
+            Map<String, Object> manifest,
+            RecordingProxyFactory proxies,
+            Path log
+    ) throws Exception {
         // #90 (self/trajectory review): 0 means unlimited (the system-wide "0 = no budget"
         // convention) - was a flat, non-configurable 12000/900 with no --review-tokens flag at all
         final Map<String, Object> reviewCfg = cfg.get("review") instanceof Map<?, ?> r ? (Map<String, Object>) r : Map.of();

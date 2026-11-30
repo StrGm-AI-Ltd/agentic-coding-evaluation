@@ -99,8 +99,14 @@ public final class CompactionStrategies {
      *  `state` carries just enough across repeated calls within ONE session's own turn loop to let
      *  structured_eviction skip a redundant re-summarization (see State's own javadoc) - pass a
      *  fresh State per session, never shared across sessions. */
-    public static Result apply(final List<String> enabled, final List<ChatMessage> msgs, final int keepRecentTurns,
-                                final int keepTokenBudget, final State state, final Function<List<ChatMessage>, String> summarize) {
+    public static Result apply(
+            final List<String> enabled,
+            final List<ChatMessage> msgs,
+            final int keepRecentTurns,
+            final int keepTokenBudget,
+            final State state,
+            final Function<List<ChatMessage>, String> summarize
+    ) {
         final List<String> strategies = enabled == null || enabled.isEmpty() ? DEFAULT : enabled;
         int masked = 0;
         boolean summarized = false;
@@ -158,8 +164,13 @@ public final class CompactionStrategies {
      *  own javadoc for the blind-spot this closes). That boundary always lands on a complete turn
      *  (see cutIndex's own javadoc), so the one-shot summarization request built from it is always
      *  a structurally valid request on its own. */
-    private static boolean structuredEvict(final List<ChatMessage> msgs, final int keepRecentTurns, final int keepTokenBudget,
-                                            final State state, final Function<List<ChatMessage>, String> summarize) {
+    private static boolean structuredEvict(
+            final List<ChatMessage> msgs,
+            final int keepRecentTurns,
+            final int keepTokenBudget,
+            final State state,
+            final Function<List<ChatMessage>, String> summarize
+    ) {
         final int cut = AgentSession.effectiveCut(msgs, keepRecentTurns, keepTokenBudget);
         if (cut <= 2 || summarize == null) return false;
         final boolean hasPriorSummary = msgs.get(2) instanceof UserMessage um0 && um0.singleText().startsWith(SUMMARY_MARKER);

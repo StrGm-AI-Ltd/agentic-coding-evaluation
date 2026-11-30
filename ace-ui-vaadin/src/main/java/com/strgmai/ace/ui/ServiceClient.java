@@ -60,7 +60,11 @@ public class ServiceClient implements Serializable {
                 .build();
     }
 
-    private static RestClient build(final ServiceProperties properties, final Duration readTimeout, final RestClient.Builder builder) {
+    private static RestClient build(
+            final ServiceProperties properties,
+            final Duration readTimeout,
+            final RestClient.Builder builder
+    ) {
         final var jdk = HttpClient.newBuilder()
                 .connectTimeout(properties.connectTimeout())
                 .build();
@@ -91,7 +95,13 @@ public class ServiceClient implements Serializable {
         return baseUrl;
     }
 
-    public List<Api.Run> runs(final String task, final String model, final String mode, final String valid, final String poolable) {
+    public List<Api.Run> runs(
+            final String task,
+            final String model,
+            final String mode,
+            final String valid,
+            final String poolable
+    ) {
         return http.get()
                 .uri(b -> b.path("/api/runs")
                         .queryParamIfPresent("task", blankToNone(task))
@@ -149,8 +159,13 @@ public class ServiceClient implements Serializable {
     /** `apiKey` null means "leave it unchanged" on an update, blank means "clear it" - the LLM
      *  Providers edit dialog's own API-key field always starts blank, so it has no third way to
      *  say "I didn't touch this field" versus "I want it cleared" without that distinction. */
-    public Api.Provider createProvider(final String name, final String providerKey, final String baseUrl,
-                                        final String apiKey, final String defaultModel) {
+    public Api.Provider createProvider(
+            final String name,
+            final String providerKey,
+            final String baseUrl,
+            final String apiKey,
+            final String defaultModel
+    ) {
         final var body = new java.util.LinkedHashMap<String, Object>();
         body.put("name", name);
         body.put("provider_key", providerKey);
@@ -164,8 +179,14 @@ public class ServiceClient implements Serializable {
                 .body(Api.Provider.class);
     }
 
-    public Api.Provider updateProvider(final String id, final String name, final String providerKey, final String baseUrl,
-                                        final String apiKey, final String defaultModel) {
+    public Api.Provider updateProvider(
+            final String id,
+            final String name,
+            final String providerKey,
+            final String baseUrl,
+            final String apiKey,
+            final String defaultModel
+    ) {
         final var body = new java.util.LinkedHashMap<String, Object>();
         body.put("name", name);
         body.put("provider_key", providerKey);
@@ -202,7 +223,11 @@ public class ServiceClient implements Serializable {
                 .body(Api.CompareResponse.class);
     }
 
-    public Api.MatchTasksResponse matchTasks(final String a, final String b, final Api.MatchTasksRequest request) {
+    public Api.MatchTasksResponse matchTasks(
+            final String a,
+            final String b,
+            final Api.MatchTasksRequest request
+    ) {
         return http.post().uri("/api/runs/{a}/compare/{b}/match-tasks", a, b)
                 .contentType(APPLICATION_JSON)
                 .body(request)
@@ -315,7 +340,11 @@ public class ServiceClient implements Serializable {
     /** #263: prepares a paused job to redo taskId (and every task after it) on its next resume -
      *  the caller still has to POST requeue() afterward, same split as pause()/requeue() already
      *  have server-side. */
-    public Api.Job restartTask(final String jobId, final String taskId, final Map<String, Object> overrides) {
+    public Api.Job restartTask(
+            final String jobId,
+            final String taskId,
+            final Map<String, Object> overrides
+    ) {
         return http.post().uri("/api/jobs/{id}/tasks/{taskId}/restart", jobId, taskId)
                 .contentType(APPLICATION_JSON)
                 .body(Map.of("overrides", overrides))
@@ -326,7 +355,11 @@ public class ServiceClient implements Serializable {
     /** #321: the pre-run counterpart of restartTask() - for a task that hasn't started yet, so
      *  there is nothing to discard and no requeue() needed to make it "take" on this same attempt
      *  (it already hasn't run). */
-    public Api.Job setPendingTaskOverride(final String jobId, final String taskId, final Map<String, Object> overrides) {
+    public Api.Job setPendingTaskOverride(
+            final String jobId,
+            final String taskId,
+            final Map<String, Object> overrides
+    ) {
         return http.post().uri("/api/jobs/{id}/tasks/{taskId}/override", jobId, taskId)
                 .contentType(APPLICATION_JSON)
                 .body(Map.of("overrides", overrides))
@@ -345,7 +378,11 @@ public class ServiceClient implements Serializable {
         return http.get().uri("/api/jobs/{id}/sessions/{name}/diff", jobId, name).retrieve().body(Api.TaskDiff.class);
     }
 
-    public Api.Job restartSession(final String jobId, final String name, final Map<String, Object> overrides) {
+    public Api.Job restartSession(
+            final String jobId,
+            final String name,
+            final Map<String, Object> overrides
+    ) {
         return http.post().uri("/api/jobs/{id}/sessions/{name}/restart", jobId, name)
                 .contentType(APPLICATION_JSON)
                 .body(Map.of("overrides", overrides))
@@ -385,7 +422,12 @@ public class ServiceClient implements Serializable {
     }
 
     /** POST /api/experiments — enqueue a whole experiment; params per template (experiments.py TEMPLATE_PARAMS). */
-    public Api.Experiment createExperiment(final String name, final String template, final Map<String, Object> params, final int k) {
+    public Api.Experiment createExperiment(
+            final String name,
+            final String template,
+            final Map<String, Object> params,
+            final int k
+    ) {
         final var body = new java.util.LinkedHashMap<String, Object>();
         body.put("name", name);
         body.put("template", template);
@@ -443,7 +485,10 @@ public class ServiceClient implements Serializable {
      * returns when the server ends the stream (terminal job). Throwing from {@code onEvent}
      * aborts the connection — that is the page's detach path.
      */
-    public void streamJobEvents(final String jobId, final Consumer<SseEvent> onEvent) throws IOException, InterruptedException {
+    public void streamJobEvents(
+            final String jobId,
+            final Consumer<SseEvent> onEvent
+    ) throws IOException, InterruptedException {
         streamSse(baseUrl + "/api/jobs/" + jobId + "/events", onEvent);
     }
 
@@ -452,11 +497,18 @@ public class ServiceClient implements Serializable {
      * (/api/jobs/{id}/tasks/{taskId}/transcript) - the operator-facing "Live" tab's data
      * source. Same shape/semantics as {@link #streamJobEvents}, just scoped to one task.
      */
-    public void streamTaskTranscript(final String jobId, final String taskId, final Consumer<SseEvent> onEvent) throws IOException, InterruptedException {
+    public void streamTaskTranscript(
+            final String jobId,
+            final String taskId,
+            final Consumer<SseEvent> onEvent
+    ) throws IOException, InterruptedException {
         streamSse(baseUrl + "/api/jobs/" + jobId + "/tasks/" + encodeSegment(taskId) + "/transcript", onEvent);
     }
 
-    private void streamSse(final String url, final Consumer<SseEvent> onEvent) throws IOException, InterruptedException {
+    private void streamSse(
+            final String url,
+            final Consumer<SseEvent> onEvent
+    ) throws IOException, InterruptedException {
         final var request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("Accept", "text/event-stream")

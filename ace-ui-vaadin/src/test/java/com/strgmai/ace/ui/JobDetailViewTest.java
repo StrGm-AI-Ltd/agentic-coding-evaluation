@@ -109,7 +109,10 @@ class JobDetailViewTest {
      *  form) is derived here from description's own "Task <id>[ (suffix)][ — title]" shape, the
      *  exact reverse of what sessionDescription() does in production - every call site below
      *  passes that shape already, so deriving it here keeps them all unchanged. */
-    private static JobLiveState.SessionRow sessionRow(final String description, final String endedStage) {
+    private static JobLiveState.SessionRow sessionRow(
+            final String description,
+            final String endedStage
+    ) {
         final String name = description != null && description.startsWith("Task ")
                 ? description.substring("Task ".length()).split("[ (]", 2)[0] : null;
         return new JobLiveState.SessionRow("sid", "sid", description, endedStage, null, null, null, null, null, null, null, name, null);
@@ -184,21 +187,42 @@ class JobDetailViewTest {
         assertEquals(600.0, stats.wallSec(), 1.0, "T21's own judge turn must not be mistaken for the thing that superseded it");
     }
 
-    private static Api.PlanTask planTask(final String id, final boolean implemented, final boolean handoffDone) {
+    private static Api.PlanTask planTask(
+            final String id,
+            final boolean implemented,
+            final boolean handoffDone
+    ) {
         return planTask(id, implemented, handoffDone, null);
     }
 
-    private static Api.PlanTask planTask(final String id, final boolean implemented, final boolean handoffDone, final String reportedStatus) {
+    private static Api.PlanTask planTask(
+            final String id,
+            final boolean implemented,
+            final boolean handoffDone,
+            final String reportedStatus
+    ) {
         return planTask(id, implemented, handoffDone, reportedStatus, null);
     }
 
-    private static Api.PlanTask planTask(final String id, final boolean implemented, final boolean handoffDone,
-                                         final String reportedStatus, final String reportedDetail) {
+    private static Api.PlanTask planTask(
+            final String id,
+            final boolean implemented,
+            final boolean handoffDone,
+            final String reportedStatus,
+            final String reportedDetail
+    ) {
         return planTask(id, implemented, handoffDone, reportedStatus, reportedDetail, 0, false);
     }
 
-    private static Api.PlanTask planTask(final String id, final boolean implemented, final boolean handoffDone,
-                                         final String reportedStatus, final String reportedDetail, final int attempts, final boolean rescued) {
+    private static Api.PlanTask planTask(
+            final String id,
+            final boolean implemented,
+            final boolean handoffDone,
+            final String reportedStatus,
+            final String reportedDetail,
+            final int attempts,
+            final boolean rescued
+    ) {
         return new Api.PlanTask(0, id, "", "", List.of(), implemented, handoffDone, reportedStatus, reportedDetail, attempts, rescued, false);
     }
 
@@ -371,7 +395,10 @@ class JobDetailViewTest {
     /** #559: taskStatsLines()'s former mono-text rendering replaced with a list of StatField
      *  tiles - looked up by label, since a tile list (unlike the old fixed-index text lines) can
      *  freely grow/shrink as optional fields appear, without earlier tests' own indices shifting. */
-    private static JobDetailView.StatField field(final List<JobDetailView.StatField> fields, final String label) {
+    private static JobDetailView.StatField field(
+            final List<JobDetailView.StatField> fields,
+            final String label
+    ) {
         return fields.stream()
                 .filter(f -> f.label().equals(label))
                 .findFirst()
