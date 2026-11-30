@@ -35,6 +35,7 @@ import static java.lang.System.currentTimeMillis;
 import static java.lang.System.getenv;
 import static java.lang.System.nanoTime;
 import static java.lang.Thread.currentThread;
+import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 /** Port of runner/agent_loop.py, the reference agent, on LangChain4j. The harness owns every part
@@ -401,7 +402,7 @@ public class ReferenceAgent {
                              Path sessionDir, String sessionId, boolean continueSession,
                              String appendSystem, String cwd, String proxyBase, Consumer<String> abortProxy, long firstTokenTimeoutMs, int compactionTrigger, int maxTurns, String model, Map<String, String> extraEnv, JudgeCheckpoint judge, boolean advisoryOnly, FinalTurn finalTurn, Integer compactOnLoadKeepRecentTurns, List<String> compactionStrategies, LessonRecorder lessonRecorder) throws Exception {
         final long t0 = nanoTime();
-        final var start = Instant.now();
+        final var start = now();
         final String reasoningEffort = DEFAULT_REASONING.getOrDefault(reasoningKind(name), "medium");
         final var session = new AgentSession(sessionDir, sessionId, continueSession);
         List<ChatMessage> msgs;
@@ -706,7 +707,7 @@ public class ReferenceAgent {
 
     private SessionResult result(final String id, final int rc, final long t0, final String finish, final String lastText, final int turns, final int toolErrors, final int compactions, final AgentSession s, final Instant start) {
         final double secs = (nanoTime() - t0) / 1e9;
-        return new SessionResult(id, rc, round(secs * 10) / 10.0, finish, lastText, turns, toolErrors, compactions, s.path(), start, Instant.now());
+        return new SessionResult(id, rc, round(secs * 10) / 10.0, finish, lastText, turns, toolErrors, compactions, s.path(), start, now());
     }
 
     /** #417 follow-up review (C12): bounds how many times the SAME archived tool-call id may be

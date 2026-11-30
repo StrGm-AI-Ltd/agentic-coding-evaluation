@@ -19,6 +19,7 @@ import static java.lang.Math.min;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardOpenOption.APPEND;
 import static java.nio.file.StandardOpenOption.CREATE;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparing;
 
 /** Port of agent_loop.py's session store + structural compaction. The session file is JSONL in the
@@ -53,7 +54,7 @@ public final class AgentSession {
                 log.warn("could not list {} to find the existing session for --continue, starting a new session: {}", sessionDir, e.toString());
             }
         this.file = found != null ? found
-                : sessionDir.resolve(Instant.now().toString().replace(':', '-').substring(0, 23) + "Z_" + sessionId + ".jsonl");
+                : sessionDir.resolve(now().toString().replace(':', '-').substring(0, 23) + "Z_" + sessionId + ".jsonl");
     }
 
     public Path path() { return file; }
@@ -70,7 +71,7 @@ public final class AgentSession {
                         final String label) throws IOException {
         write(Map.of("type", "session", "id", sessionId, "agent", agentVersion, "model", model,
                 "cwd", cwd, "reasoning_effort", reasoningEffort == null ? "" : reasoningEffort,
-                "label", label == null ? "" : label, "ts", Instant.now().toString()));
+                "label", label == null ? "" : label, "ts", now().toString()));
     }
 
     public void system(String text) throws IOException { message("system", text); }
@@ -103,7 +104,7 @@ public final class AgentSession {
         rec.put("message", msg);
         rec.put("finish", finish);
         rec.put("usage", usage == null ? Map.of() : usage);
-        rec.put("ts", Instant.now().toString());
+        rec.put("ts", now().toString());
         write(rec);
     }
 
@@ -120,7 +121,7 @@ public final class AgentSession {
         msg.put("content", List.of(Map.of("type", "text", "text", text)));
         msg.put("isError", failureCategory != null);
         if (failureCategory != null) msg.put("failureCategory", failureCategory.name());
-        write(Map.of("type", "message", "message", msg, "ts", Instant.now().toString()));
+        write(Map.of("type", "message", "message", msg, "ts", now().toString()));
     }
 
     /** #417 follow-up review (C7): `stubbed` and `summarized` are two genuinely different
@@ -131,7 +132,7 @@ public final class AgentSession {
      *  instead of misreporting it as "N turns stubbed" when no masking happened at all. */
     public void compaction(final int stubbed, final boolean summarized, final int promptTokensBefore) throws IOException {
         write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized,
-                "prompt_tokens_before", promptTokensBefore, "ts", Instant.now().toString()));
+                "prompt_tokens_before", promptTokensBefore, "ts", now().toString()));
     }
 
     /** #505: the on-load compaction a resumed session runs BEFORE its first request has no real
@@ -141,7 +142,7 @@ public final class AgentSession {
      *  against it - writing 0 here used to make the first later request's entire prompt size look
      *  like a huge NEGATIVE "reclaimed", since 0 minus any real token count is always negative. */
     public void compaction(final int stubbed, final boolean summarized) throws IOException {
-        write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized, "ts", Instant.now().toString()));
+        write(Map.of("type", "compaction", "stubbed", stubbed, "summarized", summarized, "ts", now().toString()));
     }
 
     /** #417 follow-up review (C8): a side LLM call outside the main turn loop (structured_eviction's
@@ -154,19 +155,19 @@ public final class AgentSession {
      *  type=="message", so this is invisible to a --continue resume and cannot corrupt a resumed
      *  session's own trajectory - it only adds to usage()'s own tally. */
     public void sidecarUsage(final String label, final long input, final long output) throws IOException {
-        write(Map.of("type", "sidecar_usage", "label", label, "input", input, "output", output, "ts", Instant.now().toString()));
+        write(Map.of("type", "sidecar_usage", "label", label, "input", input, "output", output, "ts", now().toString()));
     }
 
     public void end(final int turns, final int toolErrors, final int compactions, final String finish) throws IOException {
         write(Map.of("type", "end", "turns", turns, "tool_errors", toolErrors, "compactions", compactions,
-                "finish", finish == null ? "" : finish, "ts", Instant.now().toString()));
+                "finish", finish == null ? "" : finish, "ts", now().toString()));
     }
 
     private void message(final String role, String text) throws IOException {
         final Map<String, Object> msg = new LinkedHashMap<>();
         msg.put("role", role);
         msg.put("content", List.of(Map.of("type", "text", "text", text)));
-        write(Map.of("type", "message", "message", msg, "ts", Instant.now().toString()));
+        write(Map.of("type", "message", "message", msg, "ts", now().toString()));
     }
 
     /** rebuild the API messages from the session file (for --continue) */

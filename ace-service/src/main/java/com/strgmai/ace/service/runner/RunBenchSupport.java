@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import static java.lang.System.getenv;
 import static java.nio.file.StandardOpenOption.CREATE;
 import static java.nio.file.StandardOpenOption.WRITE;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparing;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
@@ -300,8 +301,8 @@ public final class RunBenchSupport {
         return Optional.empty();
     }
 
-    public static String nowIso() { return Instant.now().toString(); }
-    public static long secondsSince(Instant t0) { return Duration.between(t0, Instant.now()).getSeconds(); }
+    public static String nowIso() { return now().toString(); }
+    public static long secondsSince(Instant t0) { return Duration.between(t0, now()).getSeconds(); }
 
     /** Runs one agent call on its own virtual thread and enforces wallSec PREEMPTIVELY - even
      *  mid-request, not just between turns. The run's own task-wall budget (the run's own params,
@@ -331,7 +332,7 @@ public final class RunBenchSupport {
     public static ReferenceAgent.SessionResult runBounded(final long wallSec, final String name, final Path sessionDir,
                                                             final String sessionId, final Consumer<String> abortProxy,
                                                             final Callable<ReferenceAgent.SessionResult> call) throws Exception {
-        final Instant start = Instant.now();
+        final Instant start = now();
         try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
             final Future<ReferenceAgent.SessionResult> future = exec.submit(call);
             try {
@@ -344,7 +345,7 @@ public final class RunBenchSupport {
                 final Path sessionFile = findSessionFile(sessionDir, sessionId);
                 final RecoveredCounts recovered = recoverCountsOnTimeout(sessionFile);
                 return new ReferenceAgent.SessionResult(name, 124, wallSec, null, null, recovered.turns(), recovered.toolErrors(),
-                        recovered.compactions(), sessionFile, start, Instant.now());
+                        recovered.compactions(), sessionFile, start, now());
             } catch (InterruptedException ie) {
                 abortProxy.accept("cancelled");
                 future.cancel(true);

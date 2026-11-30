@@ -14,7 +14,6 @@ import java.net.http.*;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.strgmai.ace.service.docker.DockerService;
@@ -25,6 +24,7 @@ import static java.lang.Math.round;
 import static java.lang.System.currentTimeMillis;
 import static java.lang.System.nanoTime;
 import static java.lang.Thread.currentThread;
+import static java.time.Instant.now;
 import static java.util.Comparator.comparingDouble;
 import static java.util.regex.Pattern.CASE_INSENSITIVE;
 
@@ -298,7 +298,7 @@ public final class ContextProbe {
     /** the probe: ascending prompt lengths up to the server cap; binary refinement at the first
      *  failure. Returns the probe record (Map, JSON-shape). */
     public Map<String, Object> probe(final String model, final String endpoint, final String key, Map<String, Object> o) {
-        final var tStart = Instant.now().toString();
+        final var tStart = now().toString();
         final Integer cap = serverCap(endpoint, key, model);
         // calibrate tokens per line (two points), verified on every later step from the server's own prompt_tokens
         final Step a = ask(endpoint, key, model, o, 10, 8, false), b = ask(endpoint, key, model, o, 110, 8, false);

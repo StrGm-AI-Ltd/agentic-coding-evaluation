@@ -15,7 +15,6 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.*;
 import java.nio.file.*;
-import java.time.Instant;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
@@ -28,6 +27,7 @@ import static java.lang.System.nanoTime;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardOpenOption.APPEND;
 import static java.nio.file.StandardOpenOption.CREATE;
+import static java.time.Instant.now;
 
 /** Port of runner/record_proxy.py: transparent recording proxy, agent -> :PORT -> upstream.
  *  Journals EVERY interaction as JSONL (ts, method, path, request as forwarded, response, status,
@@ -203,7 +203,7 @@ public class RecordingProxy {
         byte[] body = x.getRequestBody().readAllBytes();
         final String path = x.getRequestURI().getPath();
         final ObjectNode rec = json.createObjectNode();
-        rec.put("ts", Instant.now().toString());
+        rec.put("ts", now().toString());
         rec.put("method", x.getRequestMethod());
         rec.put("path", path);
         final String sessionId = x.getRequestHeaders().getFirst(SESSION_HEADER);

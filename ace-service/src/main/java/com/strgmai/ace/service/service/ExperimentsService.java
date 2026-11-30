@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
-import java.time.Instant;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -21,6 +20,7 @@ import static com.strgmai.ace.service.jooq.Tables.JOBS;
 import static com.strgmai.ace.service.jooq.Tables.RUNS;
 import static java.lang.Double.parseDouble;
 import static java.lang.Integer.parseInt;
+import static java.time.Instant.now;
 import static java.util.UUID.randomUUID;
 
 /** Port of service/experiments.py: arm -> argv construction for the batch experiment templates.
@@ -59,7 +59,7 @@ public class ExperimentsService {
     }
 
     public static String defaultTag() {   // SECOND resolution (the Python review fix): two experiments in one minute must not collide
-        return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault()).format(Instant.now());
+        return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault()).format(now());
     }
 
     public record ArmSpec(String arm, int repeat, RunSpec spec) {}

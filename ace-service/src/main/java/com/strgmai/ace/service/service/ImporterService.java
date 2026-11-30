@@ -11,11 +11,11 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.nio.file.*;
 import java.security.MessageDigest;
-import java.time.Instant;
 import java.util.*;
 
 import static com.strgmai.ace.service.jooq.Tables.CHECK_RESULTS;
 import static com.strgmai.ace.service.jooq.Tables.RUNS;
+import static java.time.Instant.now;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.excluded;
 
@@ -89,7 +89,7 @@ public class ImporterService {
                     .onConflict(RUNS.RUN_ID).doUpdate()
                     .set(updates)
                     .set(RUNS.JOB_ID, coalesce(excluded(RUNS.JOB_ID), RUNS.JOB_ID))
-                    .set(RUNS.IMPORTED_AT, Instant.now().toString())
+                    .set(RUNS.IMPORTED_AT, now().toString())
                     .execute();
             tx.deleteFrom(CHECK_RESULTS).where(CHECK_RESULTS.RUN_ID.eq(runId)).execute();
             for (Map<String, Object> r : (List<Map<String, Object>>) oracle.getOrDefault("results", List.of())) {

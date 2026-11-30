@@ -4,13 +4,13 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static com.strgmai.ace.service.jooq.Tables.PROVIDERS;
+import static java.time.Instant.now;
 import static java.util.UUID.randomUUID;
 
 /** The "LLM Providers" registry — replaces the old hardcoded `ProviderConfig` enum with a real,
@@ -139,7 +139,7 @@ public class ProviderStore {
                 .set(PROVIDERS.PROVIDER_KEY, providerKey)
                 .set(PROVIDERS.BASE_URL, baseUrl)
                 .set(PROVIDERS.DEFAULT_MODEL, blankToNull(defaultModel))
-                .set(PROVIDERS.UPDATED_AT, Instant.now().toString());
+                .set(PROVIDERS.UPDATED_AT, now().toString());
         if (apiKey != null) step = step.set(PROVIDERS.API_KEY, blankToNull(apiKey));
         final var rec = step.where(PROVIDERS.ID.eq(id)).returning().fetchOne();
         return from(rec);

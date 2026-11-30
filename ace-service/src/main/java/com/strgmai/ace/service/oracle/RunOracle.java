@@ -12,10 +12,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.*;
-import java.time.Instant;
 import java.util.*;
 
 import static java.lang.Math.min;
+import static java.time.Instant.now;
 import static java.util.regex.Pattern.CASE_INSENSITIVE;
 import static java.util.regex.Pattern.MULTILINE;
 
@@ -124,7 +124,7 @@ public class RunOracle {
         rep.put("workspace", ws.toString());
         rep.put("system", systemBaseUrl);
         rep.put("docker_available", dockerOk);
-        rep.put("scored_at", Instant.now().toString());
+        rep.put("scored_at", now().toString());
         final DockerService.Sh digest = DockerService.sh(20, "docker", "image", "inspect", "--format", "{{index .RepoDigests 0}}", BUILD_IMAGE);
         // LinkedHashMap: a failed `docker image inspect` (image not pulled/pruned) leaves the digest
         // null, and Map.of would NPE and kill the whole scoring run

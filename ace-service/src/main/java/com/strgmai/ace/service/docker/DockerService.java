@@ -5,13 +5,13 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.*;
-import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static java.lang.System.getenv;
 import static java.lang.Thread.currentThread;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
 /** Port of run_bench.py's Docker machinery, minus the on-demand lifecycle (R7): ACE no longer
@@ -134,7 +134,7 @@ public final class DockerService {
     }
 
     public static void sleep(int sec) { try { SECONDS.sleep(sec); } catch (InterruptedException e) { currentThread().interrupt(); } }
-    public static String nowIso() { return DateTimeFormatter.ISO_INSTANT.format(Instant.now()); }
+    public static String nowIso() { return DateTimeFormatter.ISO_INSTANT.format(now()); }
 
     // #612, found live: when ace-service itself runs as a container (Docker-outside-of-Docker, the
     // only topology that deployment uses), a path string that's meaningful INSIDE this container's
