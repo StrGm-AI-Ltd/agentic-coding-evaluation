@@ -1,5 +1,5 @@
-// ACE v2's root build. It has no module yet, so `build` runs no task. The first module, the scenario plugin's contract,
-// adds Java, JaCoCo's gate and Codecov, as code-checks' build does.
+// ACE v2's root build. It has no module yet, so `build` has no work to do. The first module, the scenario plugin's
+// contract, adds Java, JaCoCo's gate and PIT, as code-checks' build does. CI adds Codecov.
 plugins {
     id 'base'
 }
