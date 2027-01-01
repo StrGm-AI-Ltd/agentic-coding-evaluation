@@ -11,7 +11,7 @@ fixes.
 
 - [ACE v2 User Stories][stories]: the stories for each type of user, and the milestones.
 - [ACE v2 Domain Model][model]: the terms, entities, contracts and invariants. It's M1's design document.
-- [ACE Decisions][decisions]: every decision about ACE, with its id, date and reason.
+- [ACE Decisions][decisions]: each decision that changed ACE's design, direction or goals, with its id, date and reason.
 
 M1, the walking skeleton, runs one coding task from start to score, on a developer's machine and in CI. It uses three
 parts with repositories of their own:
