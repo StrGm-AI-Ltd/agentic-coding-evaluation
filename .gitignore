@@ -1,25 +1,18 @@
+# build output
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
-results/
-workspaces/
-*.log
+*.class
+
+# IDEs
 .idea/
-.DS_Store
 *.iml
-local.properties
-node_modules/
-**/src/main/frontend/generated/
-**/frontend/generated/
 .vscode/
-target/
+
+# macOS
+.DS_Store
+
+# local secrets
 .env
-.env.*
-!.env.example
-logs/
-.playwright-mcp/
-*.db
-*.db-shm
-*.db-wal
+
+# session handoff files, which stay on their machine
 *-context.md
-PARAM_TUNING_LOG.md

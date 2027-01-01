@@ -1,0 +1,7 @@
+// ACE v2's root build. It has no module yet, so `build` runs no task. The first module, the scenario plugin's contract,
+// adds Java, JaCoCo's gate and Codecov, as code-checks' build does.
+plugins {
+    id 'base'
+}
+
+group = 'com.strgm-ai'
