@@ -1,0 +1,35 @@
+# CI builds ACE v2 on every pull request and on each push to the v2 branch. Each action is pinned by its commit, with
+# its tag in a comment. JaCoCo's report, Codecov and PIT join with the first module, as in code-checks' CI.
+name: CI
+
+on:
+  push:
+    branches: [v2]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run on its previous commit, whose result no longer counts. GitHub also
+# cancels a pending run when another joins its group. So each push to v2 gets a group of its own, and its run is never
+# cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # The action writes its cache only on the default branch, which is main. So v2's pushes write it, and pull
+          # requests read it.
+          cache-read-only: ${{ github.ref != 'refs/heads/v2' }}
+      - run: ./gradlew build

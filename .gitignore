@@ -1,25 +1,33 @@
+# build output
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
-results/
-workspaces/
-*.log
+*.class
+
+# IDEs
 .idea/
-.DS_Store
 *.iml
-local.properties
-node_modules/
-**/src/main/frontend/generated/
-**/frontend/generated/
 .vscode/
-target/
+
+# macOS
+.DS_Store
+
+# local secrets
 .env
+
+# session handoff files, which stay on their machine
+*-context.md
+
+# v0.x's local files, which stay on disk when a checkout of main switches to v2. Keep them ignored until v2 replaces
+# main, so that none of them reaches this public repository.
 .env.*
 !.env.example
-logs/
-.playwright-mcp/
 *.db
 *.db-shm
 *.db-wal
-*-context.md
+*.log
+logs/
+results/
+workspaces/
+node_modules/
 PARAM_TUNING_LOG.md
+.playwright-mcp/
