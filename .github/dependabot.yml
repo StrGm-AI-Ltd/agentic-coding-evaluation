@@ -1,0 +1,10 @@
+# Dependabot proposes version updates for ACE v2, on the v2 branch, once a week. GitHub reads this file only from the
+# default branch, main, so it lives here. main keeps v0.x, which gets no version updates, as before. Security updates
+# always go to main. Gradle joins once v2's build has dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: v2
+    schedule:
+      interval: weekly
